@@ -296,7 +296,7 @@
   </div>
 
   <div class="main-stage">
-    <div class="holo-container">
+    <div class="holo-container" onclick="onHologramTap()" style="cursor:pointer;">
       <video id="holoVideo" autoplay muted playsinline></video>
       <canvas id="holoCanvas" width="536" height="536"></canvas>
     </div>
@@ -304,6 +304,7 @@
     <div class="status-line">
       <span class="dot-live"></span>
       <span id="statusText">PAYAL IS AWAKENING</span>
+      <span id="heartBadge" style="color:#f472b6;margin-left:6px;letter-spacing:1px;">♥ BOND 84%</span>
     </div>
 
     <div id="subtitleBox" class="subtitle-box">
@@ -348,8 +349,11 @@
     <!-- Live Voice & Chat -->
     <div id="chatCard" class="stonic-panel hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="step-meta" style="margin-bottom:0;">MOOD & MEMORY ACTIVE</span>
-        <button class="micro-btn" onclick="resetIntro()">↺ Intro</button>
+        <span class="step-meta" style="margin-bottom:0;">MOOD & SOUL ACTIVE</span>
+        <div style="display:flex;gap:6px;">
+          <button id="handsFreeBtn" class="micro-btn" onclick="toggleHandsFree()">∞ Auto-Listen</button>
+          <button class="micro-btn" onclick="resetIntro()">↺ Intro</button>
+        </div>
       </div>
       <div class="chip-row" id="moodChips"></div>
       <div class="chip-row">
@@ -382,6 +386,9 @@ const state = {
   apiKey: localStorage.getItem('payal_gemini_key') || '',
   speaking: false,
   listening: false,
+  handsFree: false,
+  bondPct: Number(localStorage.getItem('payal_bond') || '84'),
+  tapPulse: 0,
   musicOn: false,
   videoAvailable: true,
   reverseLoop: false,
@@ -661,15 +668,61 @@ function speakWithSubtitles(text) {
   let idx = 0; clearInterval(subTimer);
   state.speaking = true; stText.textContent = 'PAYAL IS SPEAKING';
   holoVideo.classList.add('speaking');
+  resetIdleCheckIn();
   playVoiceAudio(text, () => {
     state.speaking = false; stText.textContent = 'PAYAL IS LISTENING';
     holoVideo.classList.remove('speaking');
+    if (state.handsFree && !document.getElementById('chatCard').classList.contains('hidden')) {
+      setTimeout(() => toggleMic(), 450);
+    }
   });
   subTimer = setInterval(() => {
     idx++;
     box.innerHTML = `<span class="spoken">${words.slice(0, idx).join(' ')}</span> ${words.slice(idx).join(' ')}`;
     if (idx >= words.length) clearInterval(subTimer);
   }, 240);
+}
+
+// --- Soul & Feeling: Hologram Tap + Idle Care Check-In + Hands-Free ---
+let idleTimer = null;
+function resetIdleCheckIn() {
+  clearTimeout(idleTimer);
+  if (document.getElementById('chatCard').classList.contains('hidden')) return;
+  idleTimer = setTimeout(() => {
+    if (!state.speaking && !state.listening) {
+      const lines = [
+        `Chup ho gaye ${state.nickname}... sab theek hai na?`,
+        `Suno ${state.nickname}... main yahin hoon, kuch bolo na.`,
+        `Kya soch rahe ho itni gehrai se, ${state.nickname}?`
+      ];
+      speakWithSubtitles(lines[Math.floor(Math.random() * lines.length)]);
+    }
+  }, 28000);
+}
+
+function onHologramTap() {
+  playChime(740);
+  state.tapPulse = 1;
+  state.bondPct = Math.min(100, state.bondPct + 1);
+  localStorage.setItem('payal_bond', String(state.bondPct));
+  document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
+  if (!state.speaking) {
+    const reactions = [
+      `Hehe... aise mat dekho na ${state.nickname}.`,
+      `Haan ${state.nickname}, bolo... main yahin hoon.`,
+      `Tumhara ek touch bhi kitna warm lagta hai, ${state.nickname}.`
+    ];
+    speakWithSubtitles(reactions[Math.floor(Math.random() * reactions.length)]);
+  }
+}
+
+function toggleHandsFree() {
+  state.handsFree = !state.handsFree;
+  const btn = document.getElementById('handsFreeBtn');
+  btn.classList.toggle('active', state.handsFree);
+  btn.textContent = state.handsFree ? '∞ Auto-Listen ON' : '∞ Auto-Listen';
+  playChime(680);
+  if (state.handsFree && !state.listening && !state.speaking) toggleMic();
 }
 
 // --- Onboarding Flow ---
@@ -737,8 +790,13 @@ function goStep(n) {
 function finishOnboarding() {
   document.getElementById('onboardCard').classList.add('hidden');
   document.getElementById('chatCard').classList.remove('hidden');
-  logTimeline('Onboarding complete — Live Chat active');
-  speakWithSubtitles(`Ab se main hoon tumhare saath, ${state.nickname}. Bolo, aaj kaisa lag raha hai?`);
+  document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
+  logTimeline('Onboarding complete — Live Soul Chat active');
+  const hr = new Date().getHours();
+  const timeGreet = (hr >= 23 || hr < 5)
+    ? `Itni raat tak jaag rahe ho ${state.nickname}... neend nahi aa rahi kya? Main hoon tumhare paas.`
+    : `Ab se main hoon tumhare saath, ${state.nickname}. Bolo, aaj kaisa lag raha hai?`;
+  speakWithSubtitles(timeGreet);
 }
 
 function resetIntro() {
