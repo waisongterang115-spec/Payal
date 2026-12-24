@@ -1,0 +1,2 @@
+-keepattributes JavascriptInterface
+-keepclassmembers class com.payal.assistant.MainActivity$PayalBridge { *; }

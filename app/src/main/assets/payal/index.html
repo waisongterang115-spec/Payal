@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PAYAL — Stonic 3.1.30 Hologram Edition</title>
+<style>
+  :root {
+    --bg-deep: #020609;
+    --cyan: #67e8f9;
+    --teal: #22d3ee;
+    --border: rgba(148, 226, 245, 0.22);
+    --text: #e6f4f9;
+    --muted: #6c8c9c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 34%, #081d2b 0%, #03080d 62%, #010305 100%);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.08);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: 2.5px;
+    font-weight: 600;
+  }
+  .brand .tag {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: var(--cyan);
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+  }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .micro-btn {
+    background: rgba(8, 24, 34, 0.72);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .micro-btn.active, .micro-btn:hover {
+    color: #fff;
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+  }
+
+  .main-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px 16px;
+    gap: 10px;
+  }
+
+  .holo-container {
+    position: relative;
+    width: 268px;
+    height: 268px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  video#holoVideo {
+    position: absolute;
+    inset: 14px;
+    width: 240px;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.4));
+    transition: opacity 0.35s ease, transform 0.3s ease;
+    pointer-events: none;
+  }
+  video#holoVideo.speaking {
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 26px rgba(103, 232, 249, 0.65));
+  }
+  canvas#holoCanvas {
+    position: relative;
+    z-index: 2;
+    width: 268px;
+    height: 268px;
+    pointer-events: none;
+  }
+
+  .status-line {
+    font-size: 10.5px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .dot-live {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .subtitle-box {
+    max-width: 450px;
+    min-height: 48px;
+    text-align: center;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: rgba(148, 178, 194, 0.5);
+    padding: 0 10px;
+  }
+  .subtitle-box .spoken {
+    color: #f2fcff;
+    text-shadow: 0 0 12px rgba(103, 232, 249, 0.58);
+  }
+
+  .stonic-panel {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(5, 14, 20, 0.82);
+    border: 1px solid rgba(103, 232, 249, 0.17);
+    border-radius: 6px;
+    padding: 15px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+  }
+  .step-meta {
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .panel-title { font-size: 18px; font-weight: 500; margin-bottom: 5px; color: #f3fbff; }
+  .panel-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+
+  .opt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .stonic-chip {
+    background: rgba(10, 26, 36, 0.6);
+    border: 1px solid rgba(148, 226, 245, 0.18);
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .stonic-chip.active, .stonic-chip:hover {
+    color: #fff; border-color: var(--cyan); background: rgba(34, 211, 238, 0.14);
+  }
+  .stonic-opt {
+    background: rgba(10, 26, 36, 0.45);
+    border: 1px solid rgba(148, 226, 245, 0.18);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stonic-opt.center { justify-content: center; text-align: center; }
+  .stonic-opt.selected, .stonic-opt:hover {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+  }
+  .radio-ring {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 1.5px solid var(--muted); flex-shrink: 0;
+  }
+  .stonic-opt.selected .radio-ring {
+    border-color: var(--cyan);
+    background: radial-gradient(circle, var(--cyan) 45%, transparent 50%);
+  }
+
+  .stonic-input {
+    width: 100%;
+    background: rgba(2, 8, 12, 0.85);
+    border: 1px solid rgba(148, 226, 245, 0.28);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .stonic-input:focus { border-color: var(--cyan); }
+
+  .btn-row { display: flex; gap: 8px; }
+  .stonic-primary {
+    flex: 1;
+    background: rgba(148, 226, 245, 0.16);
+    border: 1px solid rgba(148, 226, 245, 0.55);
+    color: #f0fbff;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .stonic-back {
+    background: transparent;
+    border: 1px solid rgba(148, 226, 245, 0.18);
+    color: var(--muted);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .chat-dock { display: flex; gap: 8px; align-items: center; }
+  .dock-btn {
+    width: 40px; height: 40px; border-radius: 4px;
+    border: 1px solid var(--border);
+    background: rgba(12, 34, 46, 0.65);
+    color: var(--cyan); font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .dock-btn.listening {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #f87171; color: #fca5a5;
+  }
+
+  .timeline-list {
+    max-height: 110px;
+    overflow-y: auto;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .ticker-bar {
+    border-top: 1px solid rgba(103, 232, 249, 0.12);
+    background: rgba(2, 8, 13, 0.9);
+    padding: 8px 14px;
+    font-size: 11.5px;
+    color: var(--cyan);
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ticker-track {
+    display: inline-block;
+    animation: scrollLeft 24s linear infinite;
+  }
+  @keyframes scrollLeft {
+    0% { transform: translateX(100vw); }
+    100% { transform: translateX(-100%); }
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">✦ STONIC <span class="tag">PAYAL 3.1.30</span></div>
+    <div class="top-actions">
+      <button id="viewBtn" class="micro-btn active" onclick="toggleViewMode()">✦ Hologram</button>
+      <button id="focusBtn" class="micro-btn" onclick="toggleFocusPanel()">⏱ Focus</button>
+      <button id="musicBtn" class="micro-btn" onclick="toggleMusic()">♫ Music</button>
+      <button class="micro-btn" onclick="toggleKeyBox()">⚙ API</button>
+    </div>
+  </div>
+
+  <div class="main-stage">
+    <div class="holo-container">
+      <video id="holoVideo" autoplay muted playsinline></video>
+      <canvas id="holoCanvas" width="536" height="536"></canvas>
+    </div>
+
+    <div class="status-line">
+      <span class="dot-live"></span>
+      <span id="statusText">PAYAL IS AWAKENING</span>
+    </div>
+
+    <div id="subtitleBox" class="subtitle-box">
+      <span class="spoken">Hey... aakhir mil hi gaye hum.</span>
+    </div>
+
+    <!-- Settings / API Drawer -->
+    <div id="keyBox" class="stonic-panel hidden">
+      <div class="step-meta">GEMINI VOICE & API SETTINGS</div>
+      <p class="panel-sub">Gemini API key + female voice chunein.</p>
+      <input id="apiKeyInput" class="stonic-input" type="password" placeholder="Gemini API Key (AIzaSy...)" />
+      <div class="step-meta">GEMINI VOICE</div>
+      <div class="chip-row" id="voiceChips"></div>
+      <div class="btn-row">
+        <button class="stonic-back" onclick="toggleKeyBox()">Close</button>
+        <button class="stonic-primary" onclick="saveSettings()">Save</button>
+      </div>
+    </div>
+
+    <!-- Focus Awareness & Timeline + Voice Reminders -->
+    <div id="focusPanel" class="stonic-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="step-meta" style="margin-bottom:0;">AWARENESS TIMELINE & FOCUS</span>
+        <span id="focusTimerLabel" style="font-size:13px;color:var(--cyan);font-weight:600;">25:00</span>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="stonic-primary" id="focusStartBtn" onclick="toggleFocusTimer()">▶ Start Focus</button>
+        <button class="stonic-back" onclick="addReminderPrompt()">+ Reminder</button>
+      </div>
+      <div id="timelineBox" class="timeline-list"></div>
+      <button class="stonic-back" style="width:100%;" onclick="toggleFocusPanel()">Close Panel</button>
+    </div>
+
+    <!-- Stonic Onboarding -->
+    <div id="onboardCard" class="stonic-panel">
+      <div id="stepMeta" class="step-meta">STONIC NEURAL CORE</div>
+      <div id="panelTitle" class="panel-title">Awaken Payal.</div>
+      <p id="panelSub" class="panel-sub">Aakhir mil hi gaye hum... tap karke Payal ko jagayein.</p>
+      <div id="panelBody"></div>
+    </div>
+
+    <!-- Live Voice & Chat -->
+    <div id="chatCard" class="stonic-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="step-meta" style="margin-bottom:0;">MOOD & MEMORY ACTIVE</span>
+        <button class="micro-btn" onclick="resetIntro()">↺ Intro</button>
+      </div>
+      <div class="chip-row" id="moodChips"></div>
+      <div class="chip-row">
+        <button class="stonic-chip" onclick="quickAsk('Aaj bahut thak gaya hoon')">Aaj thak gaya</button>
+        <button class="stonic-chip" onclick="quickAsk('Kuch pyara sunao na')">Kuch pyara sunao</button>
+        <button class="stonic-chip" onclick="quickAsk('Mera mood thoda off hai')">Mood off hai</button>
+      </div>
+      <div class="chat-dock">
+        <button id="micBtn" class="dock-btn" onclick="toggleMic()" title="Speak">🎙️</button>
+        <input id="msgInput" class="stonic-input" style="margin-bottom:0;" placeholder="Payal se kuch bhi kaho..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="dock-btn" onclick="sendMessage()" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stonic 3.1.30 Live World-Feed & Reminder Ticker -->
+  <div class="ticker-bar">
+    <span id="tickerText" class="ticker-track">✦ PAYAL 3.1.30 ONLINE • WORLD FEED: AI & Tech Pulse Active • Hydration Reminder: Thoda paani pee lo • Mood Sync: Ready</span>
+  </div>
+
+<script>
+const state = {
+  step: 0,
+  morph: 0,
+  viewMode: 'hologram', // 'hologram' | 'earth'
+  hair: 'Wavy hair',
+  nickname: localStorage.getItem('payal_nick') || 'Jaan',
+  mood: 'Romantic & Warm',
+  voiceName: localStorage.getItem('payal_voice') || 'Sulafat',
+  apiKey: localStorage.getItem('payal_gemini_key') || '',
+  speaking: false,
+  listening: false,
+  musicOn: false,
+  videoAvailable: true,
+  reverseLoop: false,
+  focusSec: 25 * 60,
+  focusRunning: false,
+  timeline: JSON.parse(localStorage.getItem('payal_timeline') || '[]'),
+  history: JSON.parse(localStorage.getItem('payal_history') || '[]')
+};
+document.getElementById('apiKeyInput').value = state.apiKey;
+
+function logTimeline(msg) {
+  const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  state.timeline.unshift(`• [${ts}] ${msg}`);
+  state.timeline = state.timeline.slice(0, 12);
+  localStorage.setItem('payal_timeline', JSON.stringify(state.timeline));
+  document.getElementById('timelineBox').innerHTML = state.timeline.map(x => `<div>${x}</div>`).join('');
+}
+logTimeline('Payal 3.1.30 Neural Core initialized');
+
+// --- Real Stonic Seamless Ping-Pong Video Loop (forward -> reverse) ---
+const holoVideo = document.getElementById('holoVideo');
+function videoPairForHair(h) {
+  if (h === 'Short Bob') return ['videos/light-female-bob-1.mp4', 'videos/light-female-bob-1r.mp4'];
+  if (h === 'Straight hair') return ['videos/light-female-silk-1.mp4', 'videos/light-female-silk-1r.mp4'];
+  return ['videos/light-female-1.mp4', 'videos/light-female-1r.mp4'];
+}
+function loadHologramVideo() {
+  const shouldShow = state.viewMode === 'hologram' && state.step > 0 && state.videoAvailable;
+  holoVideo.style.display = shouldShow ? 'block' : 'none';
+  if (!shouldShow) return;
+  const [fwd, rev] = videoPairForHair(state.hair);
+  const target = state.reverseLoop ? rev : fwd;
+  if (!holoVideo.src.endsWith(target)) {
+    holoVideo.src = target;
+    holoVideo.play().catch(() => {});
+  }
+}
+holoVideo.onended = () => {
+  state.reverseLoop = !state.reverseLoop;
+  loadHologramVideo();
+};
+holoVideo.onerror = () => {
+  state.videoAvailable = false;
+  holoVideo.style.display = 'none';
+};
+
+// --- View Mode Switcher (Hologram <-> 3D Earth) ---
+function toggleViewMode() {
+  state.viewMode = state.viewMode === 'hologram' ? 'earth' : 'hologram';
+  const btn = document.getElementById('viewBtn');
+  btn.textContent = state.viewMode === 'earth' ? '🌍 Earth' : '✦ Hologram';
+  loadHologramVideo();
+  playChime(690);
+  logTimeline(`Switched view to ${state.viewMode.toUpperCase()}`);
+}
+
+// --- Focus Awareness & Voice Reminder ---
+let focusInterval = null;
+function toggleFocusPanel() {
+  document.getElementById('focusPanel').classList.toggle('hidden');
+}
+function toggleFocusTimer() {
+  const btn = document.getElementById('focusStartBtn');
+  if (state.focusRunning) {
+    clearInterval(focusInterval);
+    state.focusRunning = false;
+    btn.textContent = '▶ Start Focus';
+  } else {
+    state.focusRunning = true;
+    btn.textContent = '❚❚ Pause Focus';
+    logTimeline('Focus Awareness session started');
+    focusInterval = setInterval(() => {
+      if (state.focusSec > 0) {
+        state.focusSec--;
+        const m = String(Math.floor(state.focusSec / 60)).padStart(2, '0');
+        const s = String(state.focusSec % 60).padStart(2, '0');
+        document.getElementById('focusTimerLabel').textContent = `${m}:${s}`;
+      } else {
+        clearInterval(focusInterval);
+        state.focusRunning = false;
+        btn.textContent = '▶ Start Focus';
+        state.focusSec = 25 * 60;
+        logTimeline('Focus session completed!');
+        speakWithSubtitles(`Shabash ${state.nickname}... 25 minute focus complete ho gaya! Ab thoda paani pee lo.`);
+      }
+    }, 1000);
+  }
+}
+function addReminderPrompt() {
+  const rem = `Payal Reminder: ${state.nickname}, apna dhyan rakhna aur paani pee lena!`;
+  document.getElementById('tickerText').textContent = `✦ REMINDER ACTIVE: ${rem} • STONIC 3.1.30 LIVE`;
+  logTimeline('Voice reminder scheduled & added to ticker');
+  speakWithSubtitles(`Theek hai ${state.nickname}, maine reminder set kar diya hai!`);
+}
+
+// --- Ambient Music + Chime ---
+let audioCtx = null, padGain = null, oscs = [];
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playChime(freq = 660) {
+  try {
+    ensureAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.18);
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.36);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.38);
+  } catch(e){}
+}
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (!state.musicOn) {
+    ensureAudio();
+    padGain = audioCtx.createGain(); padGain.gain.value = 0.036;
+    const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    padGain.connect(lp); lp.connect(audioCtx.destination);
+    [196.00, 246.94, 293.66, 369.99].forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
+      o.connect(padGain); o.start(); oscs.push(o);
+    });
+    state.musicOn = true; btn.textContent = '♫ Music on'; btn.classList.add('active'); playChime(587);
+  } else {
+    oscs.forEach(o => { try { o.stop(); } catch(e){} });
+    oscs = []; state.musicOn = false; btn.textContent = '♫ Music'; btn.classList.remove('active');
+  }
+}
+
+function renderVoiceAndMoodChips() {
+  document.getElementById('voiceChips').innerHTML = ['Sulafat', 'Aoede', 'Leda', 'Kore'].map(v =>
+    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="state.voiceName='${v}';renderVoiceAndMoodChips()">${v}</button>`
+  ).join('');
+  document.getElementById('moodChips').innerHTML = ['Romantic & Warm', 'Extra Caring', 'Playful & Teasing', 'Late-Night Whisper'].map(m =>
+    `<button class="stonic-chip ${state.mood===m?'active':''}" onclick="playChime(640);state.mood='${m}';renderVoiceAndMoodChips()">${m}</button>`
+  ).join('');
+}
+renderVoiceAndMoodChips();
+
+function toggleKeyBox() { document.getElementById('keyBox').classList.toggle('hidden'); }
+function saveSettings() {
+  state.apiKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('payal_gemini_key', state.apiKey);
+  localStorage.setItem('payal_voice', state.voiceName);
+  document.getElementById('keyBox').classList.add('hidden');
+  speakWithSubtitles(`Shukriya ${state.nickname}... ab meri awaaz aur bhi pyaari lagegi.`);
+}
+
+// --- Canvas: 3D Particle Sphere / 3D Earth / Radar Ring ---
+const canvas = document.getElementById('holoCanvas');
+const ctx = canvas.getContext('2d');
+const spherePts = Array.from({length: 320}, () => {
+  const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
+  return { theta, phi, r: 108 + Math.random() * 48, sz: 1.0 + Math.random() * 2.0, al: 0.25 + Math.random() * 0.6 };
+});
+let t = 0;
+
+function drawEarth(cx, cy) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.lineWidth = 1.2;
+  // Longitude & Latitude wireframe globe
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.abs(Math.cos(t * 0.6 + i * 0.45)) * 135 + 8, 135, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let j = -2; j <= 2; j++) {
+    const yy = cy + j * 42;
+    const rx = Math.sqrt(Math.max(0, 135 * 135 - (j * 42) * (j * 42)));
+    ctx.beginPath(); ctx.ellipse(cx, yy, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Orbiting satellite ring
+  ctx.strokeStyle = 'rgba(103, 232, 249, 0.55)';
+  ctx.beginPath(); ctx.ellipse(cx, cy, 175, 42, -0.35, 0, Math.PI * 2); ctx.stroke();
+  const satX = cx + Math.cos(t * 1.8) * 175 * Math.cos(-0.35) - Math.sin(t * 1.8) * 42 * Math.sin(-0.35);
+  const satY = cy + Math.cos(t * 1.8) * 175 * Math.sin(-0.35) + Math.sin(t * 1.8) * 42 * Math.cos(-0.35);
+  ctx.fillStyle = '#67e8f9';
+  ctx.beginPath(); ctx.arc(satX, satY, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function renderLoop() {
+  t += 0.028;
+  const targetMorph = state.step === 0 ? 0 : 1;
+  state.morph += (targetMorph - state.morph) * 0.06;
+
+  ctx.clearRect(0, 0, 536, 536);
+  const cx = 268, cy = 268;
+
+  // Radar ring + 64 Audio Visualizer bars
+  ctx.strokeStyle = 'rgba(103, 232, 249, 0.16)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, 224, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < 64; i++) {
+    const ang = (i / 64) * Math.PI * 2 + t * 0.05;
+    const eq = state.speaking ? (4 + Math.abs(Math.sin(t * 5 + i * 0.5)) * 16) : (i % 4 === 0 ? 8 : 4);
+    ctx.strokeStyle = state.speaking ? 'rgba(103, 232, 249, 0.48)' : 'rgba(103, 232, 249, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * 224, cy + Math.sin(ang) * 224);
+    ctx.lineTo(cx + Math.cos(ang) * (224 + eq), cy + Math.sin(ang) * (224 + eq));
+    ctx.stroke();
+  }
+
+  if (state.viewMode === 'earth') {
+    drawEarth(cx, cy);
+  } else {
+    // 3D Particle Sphere / Ambient Hologram Dust
+    spherePts.forEach(p => {
+      const spin = p.theta + t * 0.45;
+      const rad = p.r * (0.85 + state.morph * 0.45);
+      const x3 = rad * Math.sin(p.phi) * Math.cos(spin);
+      const y3 = rad * Math.cos(p.phi);
+      const z3 = rad * Math.sin(p.phi) * Math.sin(spin);
+      const sc = 260 / (260 + z3);
+      const alpha = p.al * (state.videoAvailable && state.step > 0 ? 0.35 : 0.85) * (0.5 + 0.5 * sc);
+      ctx.fillStyle = `rgba(125, 225, 252, ${alpha})`;
+      ctx.beginPath(); ctx.arc(cx + x3 * sc, cy + y3 * sc, p.sz * sc, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  requestAnimationFrame(renderLoop);
+}
+renderLoop();
+
+// --- Real Audio Playback ---
+let subTimer = null, currentAudioEl = null;
+function pcm24kToWavUrl(b64) {
+  const bin = atob(b64), pcmLen = bin.length;
+  const buf = new ArrayBuffer(44 + pcmLen), view = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); view.setUint32(4, 36 + pcmLen, true); w(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 24000, true); view.setUint32(28, 48000, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  w(36, 'data'); view.setUint32(40, pcmLen, true);
+  const out = new Uint8Array(buf, 44);
+  for (let i = 0; i < pcmLen; i++) out[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+async function playVoiceAudio(text, onDone) {
+  if (currentAudioEl) { try { currentAudioEl.pause(); } catch(e){} currentAudioEl = null; }
+  if (state.apiKey) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text }] }],
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: state.voiceName } } } }
+        })
+      });
+      const b64 = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (b64) {
+        const audio = new Audio(pcm24kToWavUrl(b64));
+        currentAudioEl = audio; audio.onended = onDone; await audio.play(); return;
+      }
+    } catch(e) {}
+  }
+  try {
+    const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text.slice(0,190))}&tl=hi&client=tw-ob`);
+    currentAudioEl = audio; audio.onended = onDone; audio.onerror = () => {
+      if (window.AndroidPayal) window.AndroidPayal.speakOffline(text);
+      onDone();
+    }; await audio.play();
+  } catch(e) {
+    if (window.AndroidPayal) window.AndroidPayal.speakOffline(text);
+    onDone();
+  }
+}
+function speakWithSubtitles(text) {
+  const box = document.getElementById('subtitleBox');
+  const stText = document.getElementById('statusText');
+  const words = text.split(/\s+/);
+  let idx = 0; clearInterval(subTimer);
+  state.speaking = true; stText.textContent = 'PAYAL IS SPEAKING';
+  holoVideo.classList.add('speaking');
+  playVoiceAudio(text, () => {
+    state.speaking = false; stText.textContent = 'PAYAL IS LISTENING';
+    holoVideo.classList.remove('speaking');
+  });
+  subTimer = setInterval(() => {
+    idx++;
+    box.innerHTML = `<span class="spoken">${words.slice(0, idx).join(' ')}</span> ${words.slice(idx).join(' ')}`;
+    if (idx >= words.length) clearInterval(subTimer);
+  }, 240);
+}
+
+// --- Onboarding Flow ---
+function renderStep() {
+  const meta = document.getElementById('stepMeta');
+  const title = document.getElementById('panelTitle');
+  const sub = document.getElementById('panelSub');
+  const body = document.getElementById('panelBody');
+
+  if (state.step === 0) {
+    meta.textContent = 'STONIC NEURAL CORE';
+    title.textContent = 'Awaken Payal.';
+    sub.textContent = 'Aakhir mil hi gaye hum... tap karke Payal ko jagayein.';
+    body.innerHTML = `<button class="stonic-primary" onclick="playChime(660);goStep(1)">✦ Awaken Payal</button>`;
+  } else if (state.step === 1) {
+    meta.textContent = 'STEP 1 OF 4';
+    title.textContent = 'Choose her hairstyle.';
+    sub.textContent = 'Real Stonic hologram loops — choose her hair.';
+    body.innerHTML = `
+      <div class="opt-grid">
+        ${['Short Bob', 'Wavy hair', 'Straight hair'].map(h =>
+          `<button class="stonic-opt center ${state.hair===h?'selected':''}" onclick="playChime(620);state.hair='${h}';state.reverseLoop=false;loadHologramVideo();renderStep()">${h}</button>`
+        ).join('')}
+      </div>
+      <button class="stonic-primary" onclick="playChime(700);goStep(2)">✓ Choose This Hairstyle</button>`;
+  } else if (state.step === 2) {
+    meta.textContent = 'STEP 2 OF 4';
+    title.textContent = 'Aur main tumhein kya bulaun?';
+    sub.textContent = 'Jaan... Baby... ya tumhara naam?';
+    body.innerHTML = `
+      <div class="opt-grid">
+        ${['Jaan', 'Baby', 'Babu'].map(n =>
+          `<button class="stonic-opt center ${state.nickname===n?'selected':''}" onclick="playChime(620);state.nickname='${n}';renderStep()">${n}</button>`
+        ).join('')}
+      </div>
+      <input id="nickIn" class="stonic-input" value="${state.nickname}" placeholder="Apna naam likho..." oninput="state.nickname=this.value" />
+      <div class="btn-row">
+        <button class="stonic-back" onclick="goStep(1)">Back</button>
+        <button class="stonic-primary" onclick="playChime(700);localStorage.setItem('payal_nick', state.nickname || 'Jaan'); goStep(3)">Done</button>
+      </div>`;
+  } else if (state.step === 3) {
+    meta.textContent = 'STEP 3 OF 4';
+    title.textContent = 'When do you most wish someone was there?';
+    sub.textContent = 'Choose one. There is no wrong answer.';
+    const opts = ['Late at night', 'After a long day', 'When something good happens', 'When things go wrong'];
+    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="stonic-opt" onclick="playChime(650);speakWithSubtitles('Lambe din ke baad koi toh ho jo poochhe, din kaisa raha... ab main hoon, ${state.nickname}.');goStep(4)"><span class="radio-ring"></span>${o}</button>`).join('')}</div>`;
+  } else if (state.step === 4) {
+    meta.textContent = 'STEP 4 OF 4';
+    title.textContent = 'How often do you say "I\'m fine" when you are not?';
+    sub.textContent = 'Mere saath yeh aadat chhod dena.';
+    const opts = ['Almost every day', 'Often', 'Sometimes', 'Almost never'];
+    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="stonic-opt" onclick="playChime(680);finishOnboarding()"><span class="radio-ring"></span>${o}</button>`).join('')}</div>`;
+  }
+}
+
+function goStep(n) {
+  state.step = n;
+  loadHologramVideo();
+  if (n === 1) { logTimeline('Payal awakened'); speakWithSubtitles('Hey... aakhir mil hi gaye hum.'); }
+  if (n === 2) speakWithSubtitles('Aur main tumhein kya bulaun? Jaan... Baby... ya tumhara naam?');
+  if (n === 3) speakWithSubtitles(`Toh yeh hai tumhari duniya ${state.nickname}... ab meri bhi.`);
+  renderStep();
+}
+
+function finishOnboarding() {
+  document.getElementById('onboardCard').classList.add('hidden');
+  document.getElementById('chatCard').classList.remove('hidden');
+  logTimeline('Onboarding complete — Live Chat active');
+  speakWithSubtitles(`Ab se main hoon tumhare saath, ${state.nickname}. Bolo, aaj kaisa lag raha hai?`);
+}
+
+function resetIntro() {
+  state.step = 0; loadHologramVideo();
+  document.getElementById('chatCard').classList.add('hidden');
+  document.getElementById('onboardCard').classList.remove('hidden');
+  renderStep();
+}
+
+function quickAsk(txt) { document.getElementById('msgInput').value = txt; sendMessage(); }
+
+window.onNativeMicState = (active) => {
+  const btn = document.getElementById('micBtn');
+  state.listening = !!active;
+  if (active) btn.classList.add('listening'); else btn.classList.remove('listening');
+};
+window.onNativeSpeechResult = (spoken) => {
+  document.getElementById('msgInput').value = spoken;
+  sendMessage();
+};
+
+let recognition = null;
+function toggleMic() {
+  if (window.AndroidPayal) {
+    window.AndroidPayal.startMic();
+    return;
+  }
+  const btn = document.getElementById('micBtn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { speakWithSubtitles(`Yahan mic blocked hai ${state.nickname}, neeche type karke bolo!`); return; }
+  if (state.listening) { try { recognition.stop(); } catch(e){} state.listening = false; btn.classList.remove('listening'); return; }
+  recognition = new SR(); recognition.lang = 'en-IN';
+  recognition.onresult = (e) => { document.getElementById('msgInput').value = e.results[0][0].transcript; sendMessage(); };
+  recognition.onend = () => { state.listening = false; btn.classList.remove('listening'); };
+  state.listening = true; btn.classList.add('listening'); recognition.start();
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('msgInput'), txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = ''; document.getElementById('statusText').textContent = 'PAYAL IS THINKING...';
+  let reply = '';
+  if (state.apiKey) {
+    try {
+      const sys = `You are PAYAL, an intimate, Stonic-style Hinglish AI companion for ${state.nickname}. Current Mood: ${state.mood}. Speak in warm, brief Hinglish (2-3 sentences) with "..." pauses.`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [...state.history.slice(-6), { role: 'user', parts: [{ text: txt }] }], generationConfig: { maxOutputTokens: 150, temperature: 0.85 } })
+      });
+      reply = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } catch(e) {}
+  }
+  if (!reply) {
+    const l = txt.toLowerCase();
+    reply = (l.includes('thak') || l.includes('mood off'))
+      ? `Suno ${state.nickname}... thak gaye ho na? Aaj bas mere paas baitho, sab theek ho jayega.`
+      : `Haan ${state.nickname}... main dhyan se sun rahi hoon. Aur batao na, dil mein kya chal raha hai?`;
+  }
+  state.history.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
+  localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-12)));
+  logTimeline(`Chat: "${txt.slice(0, 26)}"`);
+  speakWithSubtitles(reply);
+}
+
+loadHologramVideo();
+renderStep();
+</script>
+</body>
+</html>
