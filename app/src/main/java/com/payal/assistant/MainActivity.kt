@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +17,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -26,16 +29,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.security.MessageDigest
+import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -51,13 +57,15 @@ class MainActivity : ComponentActivity() {
     private var ttsReady = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val client = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
         .build()
+
     private var activeSocket: WebSocket? = null
     private var mediaPlayer: MediaPlayer? = null
+    private var audioTrack: AudioTrack? = null
     private var currentTempFile: File? = null
-    @Volatile private var speechCancelled = false
+    @Volatile private var speechSeq = 0
 
     private val micPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -74,7 +82,7 @@ class MainActivity : ComponentActivity() {
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 tts?.language = Locale("hi", "IN")
-                tts?.setPitch(1.10f)
+                tts?.setPitch(1.12f)
                 tts?.setSpeechRate(0.93f)
                 ttsReady = true
             }
@@ -122,30 +130,122 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun stopAudioPlayback() {
-        speechCancelled = true
+    private fun stopAudioPlayback(): Int {
+        val nextSeq = ++speechSeq
         runCatching { activeSocket?.cancel() }
         activeSocket = null
         mainHandler.post {
-            runCatching {
-                mediaPlayer?.let { mp -> if (mp.isPlaying) mp.stop(); mp.release() }
-            }
+            runCatching { mediaPlayer?.let { mp -> if (mp.isPlaying) mp.stop(); mp.release() } }
             mediaPlayer = null
+            runCatching { audioTrack?.stop(); audioTrack?.release() }
+            audioTrack = null
             currentTempFile?.delete()
             currentTempFile = null
             runCatching { tts?.stop() }
         }
+        return nextSeq
     }
 
-    private fun speakEdgeHuman(text: String) {
-        stopAudioPlayback()
-        speechCancelled = false
+    private fun speakSmartInternal(text: String, apiKey: String, voiceName: String, styleCue: String) {
+        val mySeq = stopAudioPlayback()
+        if (text.isBlank()) { notifyTtsFinished(); return }
+
+        Thread {
+            // Tier 1: Real Human-Like Gemini TTS (24kHz PCM via AudioTrack)
+            if (apiKey.isNotBlank()) {
+                val pcm = fetchGeminiTtsPcm(apiKey, "$styleCue: $text", voiceName)
+                if (speechSeq != mySeq) return@Thread
+                if (pcm != null && pcm.isNotEmpty()) {
+                    playPcm24k(pcm, mySeq)
+                    return@Thread
+                }
+            }
+
+            // Tier 2: Edge-TTS v2 (hi-IN-SwaraNeural — Neural Female Human Voice, no API key needed!)
+            if (speechSeq != mySeq) return@Thread
+            speakEdgeHumanV2(text, mySeq)
+        }.start()
+    }
+
+    private fun fetchGeminiTtsPcm(apiKey: String, styledText: String, voiceName: String): ByteArray? {
+        return runCatching {
+            val body = JSONObject().apply {
+                put("contents", JSONArray().put(JSONObject().apply {
+                    put("parts", JSONArray().put(JSONObject().put("text", styledText)))
+                }))
+                put("generationConfig", JSONObject().apply {
+                    put("responseModalities", JSONArray().put("AUDIO"))
+                    put("speechConfig", JSONObject().apply {
+                        put("voiceConfig", JSONObject().apply {
+                            put("prebuiltVoiceConfig", JSONObject().apply {
+                                put("voiceName", voiceName.ifBlank { "Sulafat" })
+                            })
+                        })
+                    })
+                })
+            }
+            val req = Request.Builder()
+                .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=$apiKey")
+                .post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
+                .build()
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@use null
+                val raw = resp.body?.string() ?: return@use null
+                val b64 = JSONObject(raw).optJSONArray("candidates")
+                    ?.optJSONObject(0)?.optJSONObject("content")
+                    ?.optJSONArray("parts")?.optJSONObject(0)
+                    ?.optJSONObject("inlineData")?.optString("data").orEmpty()
+                if (b64.isNotEmpty()) Base64.decode(b64, Base64.DEFAULT) else null
+            }
+        }.getOrNull()
+    }
+
+    private fun playPcm24k(pcmBytes: ByteArray, mySeq: Int) {
+        if (speechSeq != mySeq) return
+        val sampleRate = 24000
+        val minBuf = AudioTrack.getMinBufferSize(
+            sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT
+        ).coerceAtLeast(4096)
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(sampleRate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setBufferSizeInBytes(minBuf * 2)
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+        audioTrack = track
+        runCatching {
+            track.play()
+            var offset = 0
+            while (offset < pcmBytes.size && speechSeq == mySeq) {
+                val len = minOf(4096, pcmBytes.size - offset)
+                track.write(pcmBytes, offset, len)
+                offset += len
+            }
+        }
+        runCatching { track.stop(); track.release() }
+        if (audioTrack === track) audioTrack = null
+        if (speechSeq == mySeq) notifyTtsFinished()
+    }
+
+    private fun speakEdgeHumanV2(text: String, mySeq: Int) {
         val requestId = UUID.randomUUID().toString().replace("-", "")
-        val gec = generateSecMsGec()
+        val gec = EdgeGecV2.generateSecMsGecV2()
+        val muid = EdgeGecV2.generateMuid()
         val url = "wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1" +
-            "?TrustedClientToken=$TRUSTED_CLIENT_TOKEN" +
+            "?TrustedClientToken=${EdgeGecV2.TRUSTED_CLIENT_TOKEN}" +
             "&Sec-MS-GEC=$gec" +
-            "&Sec-MS-GEC-Version=$SEC_MS_GEC_VERSION" +
+            "&Sec-MS-GEC-Version=${EdgeGecV2.SEC_MS_GEC_VERSION}" +
             "&ConnectionId=$requestId"
 
         val req = Request.Builder()
@@ -153,23 +253,29 @@ class MainActivity : ComponentActivity() {
             .header("Pragma", "no-cache")
             .header("Cache-Control", "no-cache")
             .header("Origin", "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold")
-            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0")
+            .header("Cookie", "muid=$muid;")
+            .header(
+                "User-Agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+                    "(KHTML, like Gecko) Chrome/${EdgeGecV2.CHROMIUM_MAJOR}.0.0.0 Safari/537.36 " +
+                    "Edg/${EdgeGecV2.CHROMIUM_MAJOR}.0.0.0"
+            )
             .build()
 
         val audioBuffer = ByteArrayOutputStream()
         var settled = false
         val watchdog = Runnable {
-            if (!settled && !speechCancelled) {
+            if (!settled && speechSeq == mySeq) {
                 settled = true
                 runCatching { activeSocket?.cancel() }
-                speakOfflineFallback(text)
+                tryGoogleTranslateFemaleTts(text, mySeq)
             }
         }
-        mainHandler.postDelayed(watchdog, 4500L)
+        mainHandler.postDelayed(watchdog, 5500L)
 
         activeSocket = client.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                if (speechCancelled) { webSocket.close(1000, "Cancel"); return }
+                if (speechSeq != mySeq) { webSocket.close(1000, "Cancel"); return }
                 val ts = edgeTimestamp()
                 webSocket.send(
                     "X-Timestamp:$ts\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n" +
@@ -183,7 +289,7 @@ class MainActivity : ComponentActivity() {
             }
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                if (speechCancelled) return
+                if (speechSeq != mySeq) return
                 val data = bytes.toByteArray()
                 if (data.size < 2) return
                 val headerLen = ((data[0].toInt() and 0xFF) shl 8) or (data[1].toInt() and 0xFF)
@@ -194,30 +300,47 @@ class MainActivity : ComponentActivity() {
             }
 
             override fun onMessage(webSocket: WebSocket, msgText: String) {
-                if (speechCancelled || !msgText.contains("Path:turn.end") || settled) return
+                if (speechSeq != mySeq || !msgText.contains("Path:turn.end") || settled) return
                 settled = true
                 mainHandler.removeCallbacks(watchdog)
                 webSocket.close(1000, "Done")
                 val mp3 = audioBuffer.toByteArray()
-                if (mp3.isNotEmpty()) playMp3Bytes(mp3) else speakOfflineFallback(text)
+                if (mp3.isNotEmpty()) playMp3Bytes(mp3, mySeq) else tryGoogleTranslateFemaleTts(text, mySeq)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (!settled && !speechCancelled) {
+                if (!settled && speechSeq == mySeq) {
                     settled = true
                     mainHandler.removeCallbacks(watchdog)
-                    speakOfflineFallback(text)
+                    tryGoogleTranslateFemaleTts(text, mySeq)
                 }
             }
         })
     }
 
-    private fun playMp3Bytes(mp3Bytes: ByteArray) {
-        if (speechCancelled) return
+    private fun tryGoogleTranslateFemaleTts(text: String, mySeq: Int) {
+        if (speechSeq != mySeq) return
+        Thread {
+            val mp3 = runCatching {
+                val q = URLEncoder.encode(text.take(200), "UTF-8")
+                val req = Request.Builder()
+                    .url("https://translate.google.com/translate_tts?ie=UTF-8&q=$q&tl=hi&client=tw-ob")
+                    .header("Referer", "https://translate.google.com/")
+                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36")
+                    .build()
+                client.newCall(req).execute().use { resp -> if (resp.isSuccessful) resp.body?.bytes() else null }
+            }.getOrNull()
+            if (speechSeq != mySeq) return@Thread
+            if (mp3 != null && mp3.isNotEmpty()) playMp3Bytes(mp3, mySeq) else speakOfflineFallback(text)
+        }.start()
+    }
+
+    private fun playMp3Bytes(mp3Bytes: ByteArray, mySeq: Int) {
+        if (speechSeq != mySeq) return
         val tempFile = File(cacheDir, "payal_voice_${System.currentTimeMillis()}.mp3")
         runCatching { tempFile.writeBytes(mp3Bytes) }.onFailure { speakOfflineFallback(""); return }
         mainHandler.post {
-            if (speechCancelled) { tempFile.delete(); return@post }
+            if (speechSeq != mySeq) { tempFile.delete(); return@post }
             currentTempFile = tempFile
             runCatching {
                 mediaPlayer?.release()
@@ -233,20 +356,20 @@ class MainActivity : ComponentActivity() {
                         mp.release()
                         if (mediaPlayer === mp) mediaPlayer = null
                         tempFile.delete()
-                        currentTempFile = null
-                        notifyTtsFinished()
+                        if (currentTempFile === tempFile) currentTempFile = null
+                        if (speechSeq == mySeq) notifyTtsFinished()
                     }
                     setOnErrorListener { mp, _, _ ->
                         mp.release()
                         if (mediaPlayer === mp) mediaPlayer = null
                         tempFile.delete()
-                        notifyTtsFinished()
+                        if (speechSeq == mySeq) notifyTtsFinished()
                         true
                     }
                     prepare()
                     start()
                 }
-            }.onFailure { notifyTtsFinished() }
+            }.onFailure { if (speechSeq == mySeq) notifyTtsFinished() }
         }
     }
 
@@ -262,15 +385,6 @@ class MainActivity : ComponentActivity() {
         val sdf = SimpleDateFormat("EEE MMM dd yyyy HH:mm:ss 'GMT+0000 (Coordinated Universal Time)'", Locale.US)
         sdf.timeZone = TimeZone.getTimeZone("UTC")
         return sdf.format(Date())
-    }
-
-    private fun generateSecMsGec(): String {
-        val unixSeconds = System.currentTimeMillis() / 1000L
-        var ticks = unixSeconds + 11644473600L
-        ticks -= (ticks % 300L)
-        val winTicks = ticks * 10_000_000L
-        val digest = MessageDigest.getInstance("SHA-256").digest("$winTicks$TRUSTED_CLIENT_TOKEN".toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02X".format(it) }
     }
 
     private fun startNativeMic() {
@@ -321,18 +435,13 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun speakHumanNeural(text: String) {
-            speakEdgeHuman(text)
+        fun speakSmart(text: String, apiKey: String, voiceName: String, styleCue: String) {
+            speakSmartInternal(text, apiKey, voiceName, styleCue)
         }
 
         @JavascriptInterface
         fun stopAudio() {
             stopAudioPlayback()
-        }
-
-        @JavascriptInterface
-        fun speakOffline(text: String) {
-            speakOfflineFallback(text)
         }
     }
 
@@ -341,10 +450,5 @@ class MainActivity : ComponentActivity() {
         runCatching { speechRecognizer?.destroy() }
         runCatching { tts?.shutdown() }
         super.onDestroy()
-    }
-
-    companion object {
-        private const val TRUSTED_CLIENT_TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4"
-        private const val SEC_MS_GEC_VERSION = "1-131.0.2903.51"
     }
 }

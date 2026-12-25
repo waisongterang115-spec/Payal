@@ -600,6 +600,11 @@ window.onNativeTtsComplete = () => {
 };
 async function playVoiceAudio(text, onDone) {
   if (currentAudioEl) { try { currentAudioEl.pause(); } catch(e){} currentAudioEl = null; }
+  if (window.AndroidPayal && window.AndroidPayal.speakSmart) {
+    activeSpeechDone = onDone;
+    window.AndroidPayal.speakSmart(text, state.apiKey || '', state.voiceName || 'Sulafat', humanStyleCue());
+    return;
+  }
   if (window.AndroidPayal && window.AndroidPayal.stopAudio) window.AndroidPayal.stopAudio();
 
   if (state.apiKey) {
@@ -617,12 +622,6 @@ async function playVoiceAudio(text, onDone) {
         currentAudioEl = audio; audio.onended = onDone; await audio.play(); return;
       }
     } catch(e) {}
-  }
-
-  if (window.AndroidPayal && window.AndroidPayal.speakHumanNeural) {
-    activeSpeechDone = onDone;
-    window.AndroidPayal.speakHumanNeural(text);
-    return;
   }
 
   try {
