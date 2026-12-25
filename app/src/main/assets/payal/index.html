@@ -523,8 +523,10 @@ function toggleMusic() {
 }
 
 function renderVoiceAndMoodChips() {
-  document.getElementById('voiceChips').innerHTML = ['Sulafat', 'Aoede', 'Leda', 'Kore'].map(v =>
-    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="state.voiceName='${v}';renderVoiceAndMoodChips()">${v}</button>`
+  document.getElementById('voiceChips').innerHTML = [
+    'Sulafat', 'Aoede', 'Leda', 'Zephyr', 'Despina', 'Vindemiatrix', 'Pulcherrima', 'Kore'
+  ].map(v =>
+    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="state.voiceName='${v}';localStorage.setItem('payal_voice','${v}');renderVoiceAndMoodChips()">${v}</button>`
   ).join('');
   document.getElementById('moodChips').innerHTML = ['Romantic & Warm', 'Extra Caring', 'Playful & Teasing', 'Late-Night Whisper'].map(m =>
     `<button class="stonic-chip ${state.mood===m?'active':''}" onclick="playChime(640);state.mood='${m}';renderVoiceAndMoodChips()">${m}</button>`
@@ -632,14 +634,28 @@ function pcm24kToWavUrl(b64) {
   for (let i = 0; i < pcmLen; i++) out[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
+function humanStyleCue() {
+  switch (state.mood) {
+    case 'Late-Night Whisper':
+      return 'Speak in a soft, intimate, breathy late-night Indian Hinglish whisper with gentle pauses';
+    case 'Playful & Teasing':
+      return 'Speak with a playful, cheerful, smiling Indian Hinglish tone and light chuckle warmth';
+    case 'Extra Caring':
+      return 'Speak with deep warmth, gentle empathy, and affectionate Indian Hinglish softness';
+    default:
+      return 'Speak warmly with a gentle smile, natural breathy pauses, and expressive Indian Hinglish emotion';
+  }
+}
+
 async function playVoiceAudio(text, onDone) {
   if (currentAudioEl) { try { currentAudioEl.pause(); } catch(e){} currentAudioEl = null; }
   if (state.apiKey) {
     try {
+      const styledText = `${humanStyleCue()}: ${text}`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text }] }],
+          contents: [{ parts: [{ text: styledText }] }],
           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: state.voiceName } } } }
         })
       });
