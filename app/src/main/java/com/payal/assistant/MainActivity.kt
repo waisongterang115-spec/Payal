@@ -28,6 +28,7 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -92,11 +93,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun applySystemBarTheme(isDark: Boolean) {
+        val bgHex = if (isDark) "#0B132B" else "#EEF4FB"
+        val c = Color.parseColor(bgHex)
+        window.statusBarColor = c
+        window.navigationBarColor = c
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
+        }
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(c)
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.parseColor("#020609")
-        window.navigationBarColor = Color.parseColor("#020609")
+        applySystemBarTheme(isDark = false)
 
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -118,7 +132,7 @@ class MainActivity : ComponentActivity() {
             .build()
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#020609"))
+            setBackgroundColor(Color.parseColor("#EEF4FB"))
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -650,6 +664,11 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }.start()
+        }
+
+        @JavascriptInterface
+        fun setSystemBarTheme(isDark: Boolean) {
+            mainHandler.post { applySystemBarTheme(isDark) }
         }
 
         @JavascriptInterface

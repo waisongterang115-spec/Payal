@@ -3,402 +3,569 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>PAYAL — Stonic Cinema Edition</title>
+<title>PAYAL</title>
 <style>
   :root {
-    --bg-deep: #020609;
-    --cyan: #67e8f9;
-    --teal: #22d3ee;
-    --pink: #f472b6;
-    --border: rgba(148, 226, 245, 0.18);
-    --text: #eaf6fb;
-    --muted: #6f91a3;
+    --bg: #EEF4FB;
+    --surface: #F6FAFF;
+    --card: #F2F7FE;
+    --highlight: #FFFFFF;
+    --shadow: #C8D7E8;
+    --soft: #DCEBFF;
+    --accent: #3B82F6;
+    --accent-deep: #2563EB;
+    --text: #0F1E3A;
+    --text-sec: #475C7D;
+    --muted: #7B90B0;
+    --danger: #EF4444;
+    --success: #10B981;
+    --amber: #F59E0B;
+    --border-soft: rgba(255, 255, 255, 0.72);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body.theme-navy {
+    --bg: #0B132B;
+    --surface: #1C2541;
+    --card: #1C2541;
+    --highlight: #2B3A67;
+    --shadow: #050914;
+    --soft: #1E3A5F;
+    --accent: #38BDF8;
+    --accent-deep: #0284C7;
+    --text: #F1F5F9;
+    --text-sec: #94A3B8;
+    --muted: #64748B;
+    --border-soft: rgba(148, 226, 245, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
   body {
-    background: radial-gradient(circle at 50% 30%, #092232 0%, #03090f 55%, #010305 100%);
+    background: var(--bg);
     color: var(--text);
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
+    font-family: 'Inter', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    transition: background 0.25s ease, color 0.25s ease;
     user-select: none;
   }
 
+  /* Ayra Clay Components */
+  .clay-card {
+    background: linear-gradient(145deg, var(--highlight), var(--card));
+    border-radius: 22px;
+    border: 1px solid var(--border-soft);
+    box-shadow: 5px 5px 14px var(--shadow), -4px -4px 12px var(--highlight);
+  }
+  body.theme-navy .clay-card {
+    background: linear-gradient(145deg, #212D4E, #161F38);
+    box-shadow: 6px 6px 14px var(--shadow), -2px -2px 8px rgba(56, 189, 248, 0.08);
+  }
+  .clay-icon-btn {
+    width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--border-soft);
+    background: linear-gradient(145deg, var(--highlight), var(--card));
+    box-shadow: 4px 4px 10px var(--shadow), -3px -3px 8px var(--highlight);
+    color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: transform 0.15s;
+  }
+  body.theme-navy .clay-icon-btn {
+    background: #1C2541;
+    box-shadow: 4px 4px 10px var(--shadow), -2px -2px 6px rgba(56, 189, 248, 0.08);
+  }
+  .clay-icon-btn:active { transform: scale(0.94); }
+
+  /* Ayra Top Bar */
   .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    background: linear-gradient(180deg, rgba(2,8,13,0.92), rgba(2,8,13,0.2));
-    z-index: 5;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px 6px;
+    z-index: 10;
   }
-  .brand {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 12.5px; letter-spacing: 2.6px; font-weight: 600;
-  }
-  .brand .tag {
-    font-size: 9.5px; letter-spacing: 1.8px; color: var(--cyan);
-    border-left: 1px solid var(--border); padding-left: 8px;
-  }
-  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .micro-btn {
-    background: rgba(10, 28, 40, 0.65);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 5px 9px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: all 0.25s;
-  }
-  .micro-btn.active, .micro-btn:hover {
-    color: #fff; border-color: var(--cyan);
-    background: rgba(34, 211, 238, 0.16);
-    box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
-  }
-
-  .main-stage {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 16px 14px;
-    gap: 10px;
-  }
-
-  .holo-container {
-    position: relative;
-    width: 288px;
-    height: 288px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.3s ease;
-  }
-  .holo-container:active { transform: scale(0.97); }
-  video#holoVideo {
-    position: absolute;
-    inset: 14px;
-    width: 260px;
-    height: 260px;
-    object-fit: cover;
-    border-radius: 50%;
-    mix-blend-mode: screen;
-    opacity: 0.94;
-    filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.45));
-    transition: opacity 0.4s ease, transform 0.35s ease, filter 0.35s ease;
-    pointer-events: none;
-  }
-  video#holoVideo.speaking {
-    transform: scale(1.035);
-    filter: drop-shadow(0 0 32px rgba(103, 232, 249, 0.72));
-  }
-  canvas#holoCanvas {
-    position: relative; z-index: 2;
-    width: 288px; height: 288px; pointer-events: none;
-  }
-
-  .status-line {
-    font-size: 10px;
-    letter-spacing: 2.0px;
-    text-transform: uppercase;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-    justify-content: center;
+  .brand-col { flex: 1; min-width: 0; }
+  .brand-title { font-size: 21px; font-weight: 700; color: var(--text); line-height: 1.15; }
+  .brand-sub {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text-sec); font-weight: 600; margin-top: 2px;
   }
   .dot-live {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--cyan); box-shadow: 0 0 9px var(--cyan);
-    animation: beat 1.8s infinite ease-in-out;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
   }
-  @keyframes beat { 0%,100%{transform:scale(1);opacity:0.8;} 50%{transform:scale(1.45);opacity:1;} }
+  .dot-live.busy { animation: beat 1.2s infinite ease-in-out; }
+  @keyframes beat { 0%,100%{transform:scale(1);opacity:0.7;} 50%{transform:scale(1.45);opacity:1;} }
 
-  .subtitle-box {
-    max-width: 440px;
-    min-height: 50px;
-    text-align: center;
-    font-size: 15px;
-    line-height: 1.55;
-    color: rgba(148, 178, 194, 0.48);
-    padding: 0 12px;
-  }
-  .subtitle-box .spoken {
-    color: #f3fdff;
-    text-shadow: 0 0 14px rgba(103, 232, 249, 0.62);
+  .energy-pill {
+    padding: 7px 12px; border-radius: 18px;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 700; color: var(--text);
   }
 
-  /* Glass HUD */
-  .glass-hud {
-    width: 100%;
-    max-width: 440px;
-    background: linear-gradient(160deg, rgba(9, 25, 36, 0.72), rgba(3, 10, 16, 0.88));
-    border: 1px solid rgba(103, 232, 249, 0.16);
-    border-radius: 18px;
-    padding: 16px;
-    backdrop-filter: blur(18px);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255,255,255,0.06);
-    animation: fadeUp 0.28s ease;
+  /* Main Page Area */
+  .page-wrap {
+    flex: 1; overflow-y: auto; padding: 6px 16px 14px;
+    display: flex; flex-direction: column;
   }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .step-meta {
-    font-size: 10px; letter-spacing: 2.0px; color: var(--cyan);
-    text-transform: uppercase; margin-bottom: 6px; opacity: 0.88;
-  }
-  .panel-title { font-size: 18.5px; font-weight: 500; margin-bottom: 5px; color: #f4fbff; }
-  .panel-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
-
-  .opt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
-  .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
-  .stonic-chip {
-    background: rgba(14, 34, 48, 0.62);
-    border: 1px solid rgba(148, 226, 245, 0.16);
-    color: var(--muted);
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .stonic-chip.active, .stonic-chip:hover {
-    color: #fff; border-color: var(--cyan); background: rgba(34, 211, 238, 0.16);
-  }
-  .stonic-opt {
-    background: rgba(12, 30, 42, 0.55);
-    border: 1px solid rgba(148, 226, 245, 0.16);
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 13px;
-    cursor: pointer;
-    text-align: left;
-    display: flex; align-items: center; gap: 10px;
-    transition: all 0.2s;
-  }
-  .stonic-opt.center { justify-content: center; text-align: center; }
-  .stonic-opt.selected, .stonic-opt:hover {
-    border-color: var(--cyan);
-    background: rgba(34, 211, 238, 0.16);
-    box-shadow: 0 0 16px rgba(34, 211, 238, 0.18);
-  }
-  .radio-ring {
-    width: 13px; height: 13px; border-radius: 50%;
-    border: 1.5px solid var(--muted); flex-shrink: 0;
-  }
-  .stonic-opt.selected .radio-ring {
-    border-color: var(--cyan);
-    background: radial-gradient(circle, var(--cyan) 45%, transparent 50%);
-  }
-
-  .stonic-input {
-    width: 100%;
-    background: rgba(2, 9, 14, 0.8);
-    border: 1px solid rgba(148, 226, 245, 0.24);
-    color: #fff;
-    padding: 11px 14px;
-    border-radius: 14px;
-    font-size: 13.5px;
-    outline: none;
-    margin-bottom: 10px;
-  }
-  .stonic-input:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.2); }
-
-  .btn-row { display: flex; gap: 8px; }
-  .stonic-primary {
-    flex: 1;
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(34, 211, 238, 0.25));
-    border: 1px solid rgba(103, 232, 249, 0.65);
-    color: #f4fdff;
-    padding: 11px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
-  }
-  .stonic-back {
-    background: transparent;
-    border: 1px solid rgba(148, 226, 245, 0.2);
-    color: var(--muted);
-    padding: 11px 16px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .chat-dock { display: flex; gap: 8px; align-items: center; }
-  .dock-btn {
-    width: 42px; height: 42px; border-radius: 50%;
-    border: 1px solid var(--border);
-    background: rgba(14, 38, 52, 0.72);
-    color: var(--cyan); font-size: 16px; cursor: pointer; flex-shrink: 0;
-    transition: all 0.2s;
-  }
-  .dock-btn.listening {
-    background: rgba(239, 68, 68, 0.32);
-    border-color: #f87171; color: #fecaca;
-    box-shadow: 0 0 18px rgba(248, 113, 113, 0.55);
-  }
-
-  .timeline-list {
-    max-height: 125px; overflow-y: auto; font-size: 11.5px;
-    color: var(--muted); display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;
-  }
-  .mem-item {
-    background: rgba(8, 24, 36, 0.6);
-    border: 1px solid rgba(148, 226, 245, 0.12);
-    border-radius: 10px; padding: 6px 9px; color: var(--text);
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-  }
-  .mem-cat { color: var(--cyan); font-size: 9.5px; text-transform: uppercase; letter-spacing: 1px; margin-right: 4px; }
-
-  .ticker-bar {
-    border-top: 1px solid rgba(103, 232, 249, 0.1);
-    background: rgba(2, 8, 13, 0.92);
-    padding: 7px 14px;
-    font-size: 11px;
-    color: rgba(103, 232, 249, 0.85);
-    letter-spacing: 0.6px;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .ticker-track { display: inline-block; animation: scrollLeft 24s linear infinite; }
-  @keyframes scrollLeft { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+  .view-panel { display: flex; flex-direction: column; flex: 1; gap: 12px; }
   .hidden { display: none !important; }
+
+  /* Greeting Row */
+  .greeting-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 2px;
+  }
+  .greet-small { font-size: 14.5px; color: var(--text-sec); font-weight: 500; }
+  .greet-name { font-size: 24px; color: var(--text); font-weight: 700; line-height: 1.2; }
+  .weather-chip {
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    background: var(--soft); padding: 6px 11px; border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Centerpiece Ayra/Payal Hologram Stage */
+  .stage-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 0; gap: 10px;
+  }
+  .orb-bezel {
+    width: 248px; height: 248px; border-radius: 50%;
+    padding: 9px;
+    background: linear-gradient(145deg, var(--highlight), var(--card));
+    box-shadow: 8px 8px 20px var(--shadow), -6px -6px 16px var(--highlight);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  body.theme-navy .orb-bezel {
+    background: linear-gradient(145deg, #243154, #141D36);
+  }
+  .orb-bezel:active { transform: scale(0.97); }
+  .holo-core {
+    position: relative; width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #092232 0%, #03090F 72%, #010305 100%);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.25);
+  }
+  video#holoVideo {
+    position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px);
+    object-fit: cover; border-radius: 50%; mix-blend-mode: screen; opacity: 0.95;
+    transition: transform 0.3s ease, filter 0.3s ease; pointer-events: none;
+  }
+  video#holoVideo.speaking {
+    transform: scale(1.04); filter: drop-shadow(0 0 18px rgba(103, 232, 249, 0.8));
+  }
+  canvas#holoCanvas {
+    position: relative; z-index: 2; width: 100%; height: 100%; pointer-events: none;
+  }
+
+  .subtitle-card {
+    width: 100%; padding: 12px 15px; border-radius: 18px;
+    text-align: center; font-size: 14px; line-height: 1.5;
+    color: var(--text-sec); min-height: 48px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .subtitle-card .spoken { color: var(--text); font-weight: 600; }
+
+  /* Chips & Buttons */
+  .chip-scroll { display: flex; flex-wrap: wrap; gap: 7px; }
+  .clay-chip {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    box-shadow: 3px 3px 8px var(--shadow), -2px -2px 6px var(--highlight);
+    color: var(--text-sec); padding: 7px 12px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  body.theme-navy .clay-chip { box-shadow: 3px 3px 8px var(--shadow); }
+  .clay-chip.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+  }
+
+  .clay-primary-btn {
+    width: 100%; padding: 12px 16px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.4px;
+    cursor: pointer; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  }
+  .clay-secondary-btn {
+    padding: 11px 16px; border-radius: 16px; border: 1px solid var(--border-soft);
+    background: var(--surface); color: var(--text-sec); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; box-shadow: 3px 3px 8px var(--shadow);
+  }
+
+  .clay-input {
+    width: 100%; background: var(--surface); border: 1px solid var(--border-soft);
+    color: var(--text); padding: 11px 14px; border-radius: 16px; font-size: 13.5px;
+    outline: none; box-shadow: inset 2px 2px 6px var(--shadow);
+  }
+  body.theme-navy .clay-input { background: #141C33; }
+  .clay-input::placeholder { color: var(--muted); }
+
+  /* Onboarding Options */
+  .opt-list { display: flex; flex-direction: column; gap: 8px; }
+  .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .clay-opt {
+    background: var(--surface); border: 1.5px solid transparent;
+    color: var(--text); padding: 11px 12px; border-radius: 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    box-shadow: 3px 3px 8px var(--shadow), -2px -2px 6px var(--highlight);
+  }
+  .clay-opt.center { text-align: center; }
+  .clay-opt.selected { border-color: var(--accent); background: var(--soft); color: var(--accent-deep); }
+
+  /* Input Dock Bar (Matches Ayra HomeScreen bottom input bar) */
+  .input-dock-wrap { padding: 4px 16px 6px; }
+  .input-dock {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px;
+    border-radius: 26px;
+  }
+  .input-dock input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; min-width: 0;
+  }
+  .input-dock input::placeholder { color: var(--muted); }
+  .send-circle {
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Ayra Floating Bottom Nav Bar + Center Elevated Mic */
+  .bottom-nav-shell {
+    position: relative; padding: 14px 12px 10px; background: var(--bg);
+    z-index: 15;
+  }
+  .bottom-bar {
+    height: 60px; border-radius: 26px;
+    background: linear-gradient(145deg, var(--highlight), var(--card));
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 6px 18px var(--shadow), -3px -3px 10px var(--highlight);
+    display: flex; align-items: center; justify-content: space-around;
+  }
+  body.theme-navy .bottom-bar {
+    background: #1C2541; box-shadow: 0 8px 20px var(--shadow);
+  }
+  .nav-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 14px; border-radius: 16px; border: none; background: transparent;
+    color: var(--text-sec); cursor: pointer; gap: 2px; transition: all 0.2s;
+  }
+  .nav-tab.active { background: var(--accent); color: #fff; }
+  .nav-tab .ic { font-size: 16px; line-height: 1; }
+  .nav-tab .lb { font-size: 10.5px; font-weight: 700; }
+  .nav-spacer { width: 64px; flex-shrink: 0; }
+
+  .center-mic-wrap {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 64px; height: 64px; border-radius: 50%; padding: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 22px rgba(59, 130, 246, 0.35);
+    cursor: pointer;
+  }
+  body.theme-navy .center-mic-wrap { background: rgba(30, 41, 59, 0.95); }
+  .center-mic-btn {
+    width: 100%; height: 100%; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff; font-size: 23px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .center-mic-btn.live {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+  }
+
+  /* Ayra Modal Navigation Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 30, 58, 0.42);
+    backdrop-filter: blur(3px); z-index: 50;
+    opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer-sheet {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 296px; max-width: 85vw;
+    background: var(--surface); z-index: 55;
+    padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    transform: translateX(-105%); transition: transform 0.25s cubic-bezier(.22,.8,.28,1);
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.22);
+  }
+  .drawer-sheet.open { transform: translateX(0); }
+
+  .drawer-header {
+    padding: 14px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--soft), var(--card));
+    display: flex; align-items: center; gap: 12px;
+  }
+  .drawer-avatar {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--accent);
+    color: #fff; font-size: 20px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .drawer-sec {
+    font-size: 11px; font-weight: 800; color: var(--accent);
+    letter-spacing: 0.8px; margin: 6px 0 2px 4px;
+  }
+  .drawer-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 16px; background: var(--card); border: 1px solid var(--border-soft);
+    box-shadow: 2px 2px 7px var(--shadow); color: var(--text);
+    font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: left; width: 100%;
+  }
+  .drawer-item.active {
+    background: var(--soft); border-color: var(--accent); font-weight: 700;
+  }
+
+  /* Chat Bubbles & Lists */
+  .chat-feed {
+    display: flex; flex-direction: column; gap: 10px;
+    padding-bottom: 8px;
+  }
+  .bubble {
+    max-width: 84%; padding: 11px 14px; border-radius: 18px;
+    font-size: 13.5px; line-height: 1.48; word-wrap: break-word;
+  }
+  .bubble.user {
+    align-self: flex-end; background: var(--accent); color: #fff;
+    border-bottom-right-radius: 5px;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+  }
+  .bubble.ai {
+    align-self: flex-start; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border-soft); border-bottom-left-radius: 5px;
+    box-shadow: 3px 3px 10px var(--shadow);
+  }
+
+  .mem-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: 15px; background: var(--surface);
+    border: 1px solid var(--border-soft); box-shadow: 2px 2px 7px var(--shadow);
+    font-size: 13px; color: var(--text);
+  }
+  .mem-cat {
+    font-size: 9.5px; font-weight: 800; color: var(--accent);
+    background: var(--soft); padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; margin-right: 6px;
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 30, 58, 0.48);
+    backdrop-filter: blur(4px); z-index: 60;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto;
+    padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .sec-label {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.9px;
+    color: var(--accent); text-transform: uppercase;
+  }
 </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">✦ STONIC <span class="tag">PAYAL</span></div>
-    <div class="top-actions">
-      <button id="viewBtn" class="micro-btn active" onclick="toggleViewMode()">✦ Holo</button>
-      <button id="focusBtn" class="micro-btn" onclick="toggleFocusPanel()">✦ Brain</button>
-      <button id="musicBtn" class="micro-btn" onclick="toggleMusic()">♫ Music</button>
-      <button class="micro-btn" onclick="toggleKeyBox()">⚙ Voice/API</button>
+
+  <!-- Left Drawer Menu (Ayra Style, Strictly Payal Items) -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="drawerSheet" class="drawer-sheet">
+    <div class="drawer-header">
+      <div class="drawer-avatar">P</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:19px;font-weight:800;color:var(--text);">PAYAL</div>
+        <div id="drawerUserSub" style="font-size:12px;color:var(--text-sec);">For Jaan</div>
+      </div>
+      <span id="drawerVoicePill" style="font-size:10.5px;font-weight:700;color:var(--accent);background:var(--highlight);padding:4px 9px;border-radius:999px;">Sulafat</span>
+    </div>
+
+    <input id="drawerSearch" class="clay-input" placeholder="Menu me dhundo..." oninput="renderDrawerMenu()" />
+    <div id="drawerList" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+    <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--shadow);font-size:11px;color:var(--muted);padding-left:4px;">
+      PAYAL • Stonic Voice Core
+    </div>
+  </aside>
+
+  <!-- Ayra Top Bar -->
+  <header class="topbar">
+    <button class="clay-icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+    <div class="brand-col">
+      <div class="brand-title">PAYAL</div>
+      <div class="brand-sub">
+        <span id="statusDot" class="dot-live"></span>
+        <span id="statusText">PAYAL IS AWAKENING</span>
+      </div>
+    </div>
+    <div class="clay-card energy-pill" onclick="switchMainTab('yaadein')">
+      <span style="color:var(--amber);">⚡</span>
+      <span id="heartBadge">♥ 84%</span>
+    </div>
+  </header>
+
+  <!-- Main Content Stage -->
+  <main class="page-wrap">
+
+    <!-- TAB 1: HOME (Ayra Layout + Payal Hologram & Onboarding) -->
+    <section id="viewHome" class="view-panel">
+      <div class="greeting-row">
+        <div>
+          <div id="greetingLine" class="greet-small">Hello,</div>
+          <div id="greetingName" class="greet-name">Jaan</div>
+        </div>
+        <div id="weatherBadge" class="weather-chip" onclick="switchMainTab('tools')">✦ Weather</div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="orb-bezel" onclick="onHologramTap()">
+          <div class="holo-core">
+            <video id="holoVideo" autoplay muted playsinline></video>
+            <canvas id="holoCanvas" width="520" height="520"></canvas>
+          </div>
+        </div>
+
+        <div id="subtitleBox" class="clay-card subtitle-card">
+          <span class="spoken">Hey... aakhir mil hi gaye hum.</span>
+        </div>
+      </div>
+
+      <!-- Payal Onboarding Flow -->
+      <div id="onboardCard" class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div id="stepMeta" class="sec-label">STONIC NEURAL CORE</div>
+        <div id="panelTitle" style="font-size:18px;font-weight:700;color:var(--text);">Awaken Payal.</div>
+        <div id="panelSub" style="font-size:12.5px;color:var(--text-sec);">Aakhir mil hi gaye hum... tap karke Payal ko jagayein.</div>
+        <div id="panelBody"></div>
+      </div>
+
+      <!-- Home Quick Controls (Visible after Awakening) -->
+      <div id="homeActiveControls" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="chip-scroll" id="moodChipsHome"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+          <span id="engineLabel" style="font-size:10.5px;font-weight:700;color:var(--accent);letter-spacing:0.6px;cursor:pointer;" onclick="openModal('voiceModal')">GEMINI VOICE READY ⚙</span>
+          <button id="handsFreeBtn" class="clay-chip" style="padding:4px 10px;font-size:10.5px;" onclick="toggleHandsFree()">∞ Auto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TOOLS (Focus Timer, Weather, Super Macros & Smart Modes already in Payal) -->
+    <section id="viewTools" class="view-panel hidden">
+      <div class="clay-card" style="padding:15px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="sec-label">⏱ Focus & Weather</span>
+          <span id="focusTimerLabel" style="font-size:18px;font-weight:800;color:var(--accent);">25:00</span>
+        </div>
+        <div id="weatherLine" style="font-size:12.5px;color:var(--text-sec);">Weather load ho raha hai...</div>
+        <div style="display:flex;gap:8px;">
+          <button class="clay-primary-btn" id="focusStartBtn" onclick="toggleFocusTimer()">▶ Start Focus</button>
+          <button class="clay-secondary-btn" onclick="addReminderPrompt()">+ Remind</button>
+        </div>
+        <div class="chip-scroll">
+          <button class="clay-chip" onclick="runSmartPrompt('good night sone ja raha hoon')">🌙 Good Night Macro</button>
+          <button class="clay-chip" onclick="runSmartPrompt('study mode on karo')">📚 Study Mode Macro</button>
+        </div>
+      </div>
+
+      <div class="clay-card" style="padding:15px;display:flex;flex-direction:column;gap:10px;">
+        <span class="sec-label">✨ Payal Smart Modes</span>
+        <div class="chip-scroll">
+          <button class="clay-chip" onclick="runSmartPrompt('Assam Board Class 10 SEBA ke hisaab se mujhe padhao — main kya poochhna chahta hoon poochho')">🎓 Assam Board (5–12)</button>
+          <button class="clay-chip" onclick="runSmartPrompt('Mere mood ke hisaab se ek mast gaana play karo')">🎵 Mood DJ</button>
+          <button class="clay-chip" onclick="runSmartPrompt('Sone ka time ho gaya, ek pyari aur shant sleep story sunao')">🌙 Sleep Story</button>
+          <button class="clay-chip" onclick="runSmartPrompt('Aaj ke mausam ke hisaab se kya pehnu aur grooming tip do')">🧥 Outfit Coach</button>
+          <button class="clay-chip" onclick="runSmartPrompt('Real-time voice translator bano — main jo bolunga use English aur Assamese mein translate karna')">🗣️ Translator</button>
+        </div>
+      </div>
+
+      <div class="clay-card" style="padding:15px;display:flex;flex-direction:column;gap:10px;">
+        <span class="sec-label">🎭 Mood Vibe</span>
+        <div class="chip-scroll" id="moodChipsTools"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: YAADEIN (Payal Memories, Notes, Expenses & Timeline) -->
+    <section id="viewYaadein" class="view-panel hidden">
+      <div class="clay-card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <span class="sec-label">🧠 Yaadein & Notes</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="quickNoteInput" class="clay-input" placeholder="Note, dost ya kharcha likho..." onkeydown="if(event.key==='Enter') saveManualNote()" />
+          <button class="send-circle" onclick="saveManualNote()" title="Save">+</button>
+        </div>
+        <div id="memoryListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="clay-card" style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+        <span class="sec-label">🕒 Activity Timeline</span>
+        <div id="timelineBox" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-sec);"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHAT (Ayra Clean Chat Feed + Quick Chips) -->
+    <section id="viewChat" class="view-panel hidden">
+      <div class="chip-scroll">
+        <button class="clay-chip" onclick="quickAsk('Aaj bahut thak gaya hoon')">Aaj thak gaya</button>
+        <button class="clay-chip" onclick="quickAsk('Kuch pyara sunao na')">Kuch pyara sunao</button>
+        <button class="clay-chip" onclick="quickAsk('YouTube kholo')">YouTube kholo</button>
+      </div>
+      <div id="chatFeed" class="chat-feed"></div>
+    </section>
+
+  </main>
+
+  <!-- Floating Input Bar (Shown on Home after onboarding & Chat tab) -->
+  <div id="inputDockWrap" class="input-dock-wrap hidden">
+    <div class="clay-card input-dock">
+      <input id="msgInput" placeholder="Payal se kuch bhi poochho ya command do..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="send-circle" onclick="sendMessage()" aria-label="Send">➤</button>
     </div>
   </div>
 
-  <div class="main-stage">
-    <div class="holo-container" onclick="onHologramTap()">
-      <video id="holoVideo" autoplay muted playsinline></video>
-      <canvas id="holoCanvas" width="576" height="576"></canvas>
+  <!-- Ayra Floating Bottom Nav Bar + Center Elevated Circular Mic -->
+  <nav class="bottom-nav-shell">
+    <div class="bottom-bar">
+      <button id="navHome" class="nav-tab active" onclick="switchMainTab('home')">
+        <span class="ic">🏠</span><span class="lb">Home</span>
+      </button>
+      <button id="navTools" class="nav-tab" onclick="switchMainTab('tools')">
+        <span class="ic">✨</span><span class="lb">Tools</span>
+      </button>
+      <div class="nav-spacer"></div>
+      <button id="navYaadein" class="nav-tab" onclick="switchMainTab('yaadein')">
+        <span class="ic">🧠</span><span class="lb">Yaadein</span>
+      </button>
+      <button id="navChat" class="nav-tab" onclick="switchMainTab('chat')">
+        <span class="ic">💬</span><span class="lb">Chat</span>
+      </button>
     </div>
-
-    <div class="status-line">
-      <span class="dot-live"></span>
-      <span id="statusText">PAYAL IS AWAKENING</span>
-      <span id="heartBadge" style="color:var(--pink);margin-left:2px;letter-spacing:1px;">♥ BOND 84%</span>
-      <span id="weatherBadge" style="color:var(--cyan);font-size:9.5px;opacity:0.85;"></span>
+    <div class="center-mic-wrap" onclick="toggleMic()">
+      <button id="micBtn" class="center-mic-btn" aria-label="Voice">🎙️</button>
     </div>
+  </nav>
 
-    <div id="subtitleBox" class="subtitle-box">
-      <span class="spoken">Hey... aakhir mil hi gaye hum.</span>
-    </div>
-
-    <div id="keyBox" class="glass-hud hidden">
-      <div class="step-meta">GEMINI HUMAN VOICE & API</div>
-      <p class="panel-sub">Gemini API key save hote hi 🎙️ dabane par seedhe asli Gemini Live Human Voice chalegi; voice chip tap karke preview sunein.</p>
-      <input id="apiKeyInput" class="stonic-input" type="password" placeholder="Gemini API Key (AIzaSy...)" />
-      <div class="step-meta">GEMINI FEMALE VOICE (TAP TO PREVIEW)</div>
-      <div class="chip-row" id="voiceChips"></div>
-      <div class="btn-row">
-        <button class="stonic-back" onclick="toggleKeyBox()">Close</button>
-        <button class="stonic-primary" onclick="saveSettings()">Save & Test</button>
-      </div>
-    </div>
-
-    <div id="focusPanel" class="glass-hud hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div class="chip-row" style="margin-bottom:0;">
-          <button id="tabFocusBtn" class="stonic-chip active" onclick="switchBrainTab('focus')">⏱ Focus</button>
-          <button id="tabMemBtn" class="stonic-chip" onclick="switchBrainTab('memory')">🧠 Yaadein</button>
-          <button id="tabModesBtn" class="stonic-chip" onclick="switchBrainTab('modes')">✨ Modes</button>
-        </div>
-        <span id="focusTimerLabel" style="font-size:13px;color:var(--cyan);font-weight:600;">25:00</span>
-      </div>
-
-      <div id="brainTabFocus">
-        <div id="weatherLine" class="panel-sub" style="margin-bottom:8px;">Weather load ho raha hai...</div>
-        <div class="btn-row" style="margin-bottom:8px;">
-          <button class="stonic-primary" id="focusStartBtn" onclick="toggleFocusTimer()">▶ Focus</button>
-          <button class="stonic-back" onclick="addReminderPrompt()">+ Remind</button>
-        </div>
-        <div class="chip-row">
-          <button class="stonic-chip" onclick="runSmartPrompt('good night sone ja raha hoon')">🌙 Good Night Macro</button>
-          <button class="stonic-chip" onclick="runSmartPrompt('study mode on karo')">📚 Study Mode Macro</button>
-        </div>
-        <div id="timelineBox" class="timeline-list"></div>
-      </div>
-
-      <div id="brainTabMemory" class="hidden">
-        <div class="chat-dock" style="margin-bottom:8px;">
-          <input id="quickNoteInput" class="stonic-input" style="margin-bottom:0;" placeholder="Koi note, dost ya kharcha likho..." onkeydown="if(event.key==='Enter') saveManualNote()" />
-          <button class="dock-btn" onclick="saveManualNote()" title="Save">+</button>
-        </div>
-        <div id="memoryListBox" class="timeline-list"></div>
-      </div>
-
-      <div id="brainTabModes" class="hidden">
-        <p class="panel-sub">Ayra ke smart modes ab Payal mein — tap karte hi live baat shuru hogi:</p>
-        <div class="chip-row">
-          <button class="stonic-chip" onclick="runSmartPrompt('Assam Board Class 10 SEBA ke hisaab se mujhe padhao — main kya poochhna chahta hoon poochho')">🎓 Assam Board (5–12)</button>
-          <button class="stonic-chip" onclick="runSmartPrompt('Mere mood ke hisaab se ek mast gaana play karo')">🎵 Mood DJ</button>
-          <button class="stonic-chip" onclick="runSmartPrompt('Sone ka time ho gaya, ek pyari aur shant sleep story sunao')">🌙 Sleep Story</button>
-          <button class="stonic-chip" onclick="runSmartPrompt('Aaj ke mausam ke hisaab se kya pehnu aur grooming tip do')">🧥 Outfit Coach</button>
-          <button class="stonic-chip" onclick="runSmartPrompt('Real-time voice translator bano — main jo bolunga use English aur Assamese mein translate karna')">🗣️ Translator</button>
-        </div>
-      </div>
-
-      <button class="stonic-back" style="width:100%;" onclick="toggleFocusPanel()">Close</button>
-    </div>
-
-    <div id="onboardCard" class="glass-hud">
-      <div id="stepMeta" class="step-meta">STONIC NEURAL CORE</div>
-      <div id="panelTitle" class="panel-title">Awaken Payal.</div>
-      <p id="panelSub" class="panel-sub">Aakhir mil hi gaye hum... tap karke Payal ko jagayein.</p>
-      <div id="panelBody"></div>
-    </div>
-
-    <div id="chatCard" class="glass-hud hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="step-meta" style="margin-bottom:0;" id="engineLabel">GEMINI VOICE READY</span>
-        <div style="display:flex;gap:6px;">
-          <button id="handsFreeBtn" class="micro-btn" onclick="toggleHandsFree()">∞ Auto</button>
-          <button class="micro-btn" onclick="resetIntro()">↺</button>
-        </div>
-      </div>
-      <div class="chip-row" id="moodChips"></div>
-      <div class="chip-row">
-        <button class="stonic-chip" onclick="quickAsk('Aaj bahut thak gaya hoon')">Aaj thak gaya</button>
-        <button class="stonic-chip" onclick="quickAsk('Kuch pyara sunao na')">Kuch pyara sunao</button>
-        <button class="stonic-chip" onclick="quickAsk('YouTube kholo')">YouTube kholo</button>
-      </div>
-      <div class="chat-dock">
-        <button id="micBtn" class="dock-btn" onclick="toggleMic()" title="Gemini Live / Mic">🎙️</button>
-        <input id="msgInput" class="stonic-input" style="margin-bottom:0;" placeholder="Payal se bolo ya phone command do..." onkeydown="if(event.key==='Enter') sendMessage()" />
-        <button class="dock-btn" onclick="sendMessage()" title="Send">➤</button>
+  <!-- Modal: Gemini Voice & API (Payal's existing 13 Gemini voices + key) -->
+  <div id="voiceModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('voiceModal')">
+    <div class="clay-card modal-card">
+      <div class="sec-label">Gemini Human Voice & API</div>
+      <p style="font-size:12.5px;color:var(--text-sec);line-height:1.45;">API key save hote hi beech wala Mic (🎙️) dabane par seedhe Gemini Live Human Voice chalegi; bina key ke Swara Neural chalegi.</p>
+      <input id="apiKeyInput" class="clay-input" type="password" placeholder="Gemini API Key (AIzaSy...)" />
+      <div class="sec-label">13 Gemini Female Voices (Tap to Preview)</div>
+      <div class="chip-scroll" id="voiceChips"></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="clay-secondary-btn" onclick="closeModal('voiceModal')">Close</button>
+        <button class="clay-primary-btn" onclick="saveSettings()">Save & Test</button>
       </div>
     </div>
   </div>
 
-  <div class="ticker-bar">
-    <span id="tickerText" class="ticker-track">✦ PAYAL PRO • Auto Gemini Live Human Voice • Phone Control • Memories & Weather Active</span>
+  <!-- Modal: Hologram & Style (Payal's existing Hair / Holo vs Earth / Intro reset) -->
+  <div id="appearanceModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('appearanceModal')">
+    <div class="clay-card modal-card">
+      <div class="sec-label">Payal Hologram & Style</div>
+      <div class="opt-grid" style="grid-template-columns:1fr 1fr;">
+        <button id="modeHoloBtn" class="clay-opt center" onclick="setViewMode('hologram')">✦ Hologram</button>
+        <button id="modeEarthBtn" class="clay-opt center" onclick="setViewMode('earth')">🌍 3D Earth</button>
+      </div>
+      <div class="sec-label">Hairstyle</div>
+      <div class="opt-grid" id="hairStyleChips"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="clay-secondary-btn" style="flex:1;" id="musicModalBtn" onclick="toggleMusic()">♫ Music</button>
+        <button class="clay-secondary-btn" style="flex:1;" onclick="closeModal('appearanceModal');resetIntro()">↺ Intro</button>
+      </div>
+      <button class="clay-primary-btn" onclick="closeModal('appearanceModal')">Done</button>
+    </div>
   </div>
 
 <script>
@@ -409,6 +576,8 @@ function escapeHtml(s) {
 const state = {
   step: 0,
   morph: 0,
+  activeTab: 'home',
+  theme: localStorage.getItem('payal_theme') || 'day',
   viewMode: 'hologram',
   hair: localStorage.getItem('payal_hair') || 'Wavy hair',
   nickname: localStorage.getItem('payal_nick') || 'Jaan',
@@ -422,7 +591,6 @@ const state = {
   handsFree: false,
   amp: 0.08,
   bondPct: Number(localStorage.getItem('payal_bond') || '84'),
-  tapPctPulse: 0,
   tapPulse: 0,
   musicOn: false,
   videoAvailable: true,
@@ -433,8 +601,111 @@ const state = {
   timeline: JSON.parse(localStorage.getItem('payal_timeline') || '[]'),
   history: JSON.parse(localStorage.getItem('payal_history') || '[]')
 };
+
 document.getElementById('apiKeyInput').value = state.apiKey;
 
+function applyTheme(t) {
+  state.theme = t;
+  localStorage.setItem('payal_theme', t);
+  const isDark = t === 'navy';
+  document.body.classList.toggle('theme-navy', isDark);
+  if (window.AndroidPayal && window.AndroidPayal.setSystemBarTheme) {
+    window.AndroidPayal.setSystemBarTheme(isDark);
+  }
+  renderDrawerMenu();
+}
+function toggleTheme() { applyTheme(state.theme === 'navy' ? 'day' : 'navy'); }
+applyTheme(state.theme);
+
+function refreshGreeting() {
+  const hr = new Date().getHours();
+  const g = hr <= 4 ? 'Abhi tak jaag rahe ho,'
+    : hr <= 11 ? 'Good morning,'
+    : hr <= 16 ? 'Good afternoon,'
+    : hr <= 20 ? 'Good evening,'
+    : 'Good night,';
+  document.getElementById('greetingLine').textContent = g;
+  document.getElementById('greetingName').textContent = state.nickname || 'Jaan';
+  document.getElementById('drawerUserSub').textContent = `For ${state.nickname || 'Jaan'}`;
+  document.getElementById('drawerVoicePill').textContent = state.voiceName || 'Sulafat';
+  document.getElementById('heartBadge').textContent = `♥ ${state.bondPct}%`;
+}
+refreshGreeting();
+
+// --- Drawer & Navigation ---
+function openDrawer() {
+  renderDrawerMenu();
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('drawerSheet').classList.add('open');
+}
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('drawerSheet').classList.remove('open');
+}
+function openModal(id) {
+  closeDrawer();
+  renderAppearanceModal();
+  document.getElementById(id).classList.remove('hidden');
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function switchMainTab(tab) {
+  state.activeTab = tab;
+  closeDrawer();
+  const views = { home: 'viewHome', tools: 'viewTools', yaadein: 'viewYaadein', chat: 'viewChat' };
+  Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('hidden', k !== tab));
+  ['Home', 'Tools', 'Yaadein', 'Chat'].forEach(n => {
+    document.getElementById(`nav${n}`).classList.toggle('active', n.toLowerCase() === tab);
+  });
+  const onboarded = document.getElementById('onboardCard').classList.contains('hidden');
+  const showDock = tab === 'chat' || (tab === 'home' && onboarded);
+  document.getElementById('inputDockWrap').classList.toggle('hidden', !showDock);
+  if (tab === 'chat') renderChatFeed();
+  if (tab === 'yaadein') renderMemoryList();
+  renderDrawerMenu();
+}
+
+function renderDrawerMenu() {
+  const q = (document.getElementById('drawerSearch').value || '').trim().toLowerCase();
+  const sections = [
+    {
+      name: 'CORE',
+      items: [
+        { icon: '🏠', title: 'Home', active: state.activeTab === 'home', act: () => switchMainTab('home') },
+        { icon: '🧠', title: 'Yaadein & Timeline', active: state.activeTab === 'yaadein', act: () => switchMainTab('yaadein') },
+        { icon: '💬', title: 'Chat', active: state.activeTab === 'chat', act: () => switchMainTab('chat') }
+      ]
+    },
+    {
+      name: 'PAYAL TOOLS',
+      items: [
+        { icon: '⏱', title: 'Focus & Weather', active: state.activeTab === 'tools', act: () => switchMainTab('tools') },
+        { icon: '✨', title: 'Smart Modes & Mood', active: state.activeTab === 'tools', act: () => switchMainTab('tools') }
+      ]
+    },
+    {
+      name: 'VOICE & APPEARANCE',
+      items: [
+        { icon: '🎙️', title: `Gemini Voice (${state.voiceName})`, active: false, act: () => openModal('voiceModal') },
+        { icon: '👩', title: `Hologram (${state.hair})`, active: false, act: () => openModal('appearanceModal') },
+        { icon: '🎵', title: state.musicOn ? 'Ambient Music: ON' : 'Ambient Music: OFF', active: state.musicOn, act: () => { toggleMusic(); renderDrawerMenu(); } },
+        { icon: '🎨', title: state.theme === 'navy' ? 'Theme: Clay Navy (Dark)' : 'Theme: Clay Day (Light)', active: false, act: () => toggleTheme() }
+      ]
+    }
+  ];
+  window._drawerActs = [];
+  const html = sections.map(sec => {
+    const filtered = sec.items.filter(it => !q || it.title.toLowerCase().includes(q));
+    if (!filtered.length) return '';
+    return `<div class="drawer-sec">${sec.name}</div>` + filtered.map(it => {
+      const idx = window._drawerActs.push(it.act) - 1;
+      return `<button class="drawer-item ${it.active ? 'active' : ''}" onclick="window._drawerActs[${idx}]()"><span>${it.icon}</span><span>${escapeHtml(it.title)}</span></button>`;
+    }).join('');
+  }).join('');
+  document.getElementById('drawerList').innerHTML = html || '<div style="font-size:12px;color:var(--muted);padding:8px;">Kuch nahi mila</div>';
+}
+
+// --- Mood, Memories & Weather ---
 function detectUserMood(text) {
   const l = (text || '').toLowerCase();
   if (['thak', 'tired', 'neend', 'sad', 'dukhi', 'stress', 'pareshan', 'akela', 'mood off'].some(k => l.includes(k))) {
@@ -460,18 +731,17 @@ function saveMemoryItem(category, item) {
   renderMemoryList();
   logTimeline(`Saved ${cat}: ${clean.slice(0, 22)}`);
 }
-
 window.onPayalMemorySaved = (cat, item) => saveMemoryItem(cat, item);
 
 function renderMemoryList() {
   const box = document.getElementById('memoryListBox');
   if (!box) return;
   if (!state.memories.length) {
-    box.innerHTML = '<div>Abhi koi memory nahi hai — baat karke ya upar likh kar save karein.</div>';
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--text-sec);">Abhi koi memory nahi hai — Payal se baat karke ya upar likh kar save karein.</div>';
     return;
   }
   box.innerHTML = state.memories.map((m, idx) =>
-    `<div class="mem-item"><span><span class="mem-cat">${escapeHtml(m.cat)}</span>${escapeHtml(m.text)}</span><button class="stonic-chip" style="padding:2px 7px;" onclick="deleteMemory(${idx})">×</button></div>`
+    `<div class="mem-item"><span><span class="mem-cat">${escapeHtml(m.cat)}</span>${escapeHtml(m.text)}</span><button class="clay-chip" style="padding:3px 9px;" onclick="deleteMemory(${idx})">×</button></div>`
   ).join('');
 }
 function deleteMemory(idx) {
@@ -496,19 +766,20 @@ function logTimeline(msg) {
   localStorage.setItem('payal_timeline', JSON.stringify(state.timeline));
   document.getElementById('timelineBox').innerHTML = state.timeline.map(x => `<div>${escapeHtml(x)}</div>`).join('');
 }
-logTimeline('Payal Pro Core ready');
+logTimeline('Payal Ayra-UI ready');
 
 window.onPayalWeather = (summary) => {
   state.weather = summary || '';
   const badge = document.getElementById('weatherBadge');
   const line = document.getElementById('weatherLine');
-  if (badge && state.weather) badge.textContent = `• ${state.weather.split(',')[0]}`;
+  if (badge && state.weather) badge.textContent = state.weather.split(',')[0];
   if (line && state.weather) line.textContent = `Live Weather: ${state.weather}`;
 };
 if (window.AndroidPayal && window.AndroidPayal.fetchWeatherAsync) {
   window.AndroidPayal.fetchWeatherAsync();
 }
 
+// --- Hologram Video & Appearance ---
 const holoVideo = document.getElementById('holoVideo');
 function videoPairForHair(h) {
   if (h === 'Short Bob') return ['videos/light-female-bob-1.mp4', 'videos/light-female-bob-1r.mp4'];
@@ -529,37 +800,43 @@ function loadHologramVideo() {
 holoVideo.onended = () => { state.reverseLoop = !state.reverseLoop; loadHologramVideo(); };
 holoVideo.onerror = () => { state.videoAvailable = false; holoVideo.style.display = 'none'; };
 
-function toggleViewMode() {
-  state.viewMode = state.viewMode === 'hologram' ? 'earth' : 'hologram';
-  document.getElementById('viewBtn').textContent = state.viewMode === 'earth' ? '🌍 Earth' : '✦ Holo';
+function setViewMode(mode) {
+  state.viewMode = mode;
   loadHologramVideo(); playChime(690); logTimeline(`View: ${state.viewMode}`);
+  renderAppearanceModal();
+}
+function renderAppearanceModal() {
+  const mh = document.getElementById('modeHoloBtn');
+  const me = document.getElementById('modeEarthBtn');
+  if (mh) mh.classList.toggle('selected', state.viewMode === 'hologram');
+  if (me) me.classList.toggle('selected', state.viewMode === 'earth');
+  const hc = document.getElementById('hairStyleChips');
+  if (hc) {
+    hc.innerHTML = ['Short Bob', 'Wavy hair', 'Straight hair'].map(h =>
+      `<button class="clay-opt center ${state.hair===h?'selected':''}" onclick="state.hair='${h}';localStorage.setItem('payal_hair','${h}');state.reverseLoop=false;loadHologramVideo();renderAppearanceModal();renderDrawerMenu()">${h}</button>`
+    ).join('');
+  }
+  const mb = document.getElementById('musicModalBtn');
+  if (mb) mb.textContent = state.musicOn ? '♫ Music ON' : '♫ Music OFF';
 }
 
+// --- Focus Timer, Music, Moods & Voices ---
 let focusInterval = null;
-function toggleFocusPanel() { document.getElementById('focusPanel').classList.toggle('hidden'); }
-function switchBrainTab(tab) {
-  ['focus', 'memory', 'modes'].forEach(t => {
-    document.getElementById(`brainTab${t[0].toUpperCase()+t.slice(1)}`).classList.toggle('hidden', t !== tab);
-  });
-  document.getElementById('tabFocusBtn').classList.toggle('active', tab === 'focus');
-  document.getElementById('tabMemBtn').classList.toggle('active', tab === 'memory');
-  document.getElementById('tabModesBtn').classList.toggle('active', tab === 'modes');
-}
 function runSmartPrompt(txt) {
-  document.getElementById('focusPanel').classList.add('hidden');
-  if (state.step === 0 || document.getElementById('chatCard').classList.contains('hidden')) {
+  if (state.step === 0 || !document.getElementById('onboardCard').classList.contains('hidden')) {
     state.step = 4; loadHologramVideo();
     document.getElementById('onboardCard').classList.add('hidden');
-    document.getElementById('chatCard').classList.remove('hidden');
+    document.getElementById('homeActiveControls').classList.remove('hidden');
   }
+  switchMainTab('chat');
   quickAsk(txt);
 }
 function toggleFocusTimer() {
   const btn = document.getElementById('focusStartBtn');
   if (state.focusRunning) {
-    clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Focus';
+    clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Start Focus';
   } else {
-    state.focusRunning = true; btn.textContent = '❚❚ Pause';
+    state.focusRunning = true; btn.textContent = '❚❚ Pause Focus';
     logTimeline('Focus session started');
     focusInterval = setInterval(() => {
       if (state.focusSec > 0) {
@@ -567,7 +844,7 @@ function toggleFocusTimer() {
         document.getElementById('focusTimerLabel').textContent =
           `${String(Math.floor(state.focusSec / 60)).padStart(2, '0')}:${String(state.focusSec % 60).padStart(2, '0')}`;
       } else {
-        clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Focus'; state.focusSec = 25 * 60;
+        clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Start Focus'; state.focusSec = 25 * 60;
         logTimeline('Focus completed!');
         speakWithSubtitles(`Shabash ${state.nickname}... focus complete ho gaya! Ab thoda paani pee lo.`);
       }
@@ -575,8 +852,6 @@ function toggleFocusTimer() {
   }
 }
 function addReminderPrompt() {
-  const rem = `Payal Reminder: ${state.nickname}, paani pee lena aur apna dhyan rakhna!`;
-  document.getElementById('tickerText').textContent = `✦ REMINDER ACTIVE: ${rem} • PAYAL PRO`;
   logTimeline('Reminder scheduled');
   speakWithSubtitles(`Theek hai ${state.nickname}, maine reminder set kar diya hai!`);
 }
@@ -597,12 +872,8 @@ function playChime(freq = 660) {
     o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.38);
   } catch(e){}
 }
-function startMusicAuto() {
-  if (state.musicOn) return;
-  toggleMusic();
-}
+function startMusicAuto() { if (!state.musicOn) toggleMusic(); }
 function toggleMusic() {
-  const btn = document.getElementById('musicBtn');
   if (!state.musicOn) {
     ensureAudio();
     padGain = audioCtx.createGain(); padGain.gain.value = 0.032;
@@ -613,11 +884,12 @@ function toggleMusic() {
       o.type = i % 2 === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
       o.connect(padGain); o.start(); oscs.push(o);
     });
-    state.musicOn = true; btn.textContent = '♫ Music on'; btn.classList.add('active');
+    state.musicOn = true;
   } else {
     oscs.forEach(o => { try { o.stop(); } catch(e){} });
-    oscs = []; state.musicOn = false; btn.textContent = '♫ Music'; btn.classList.remove('active');
+    oscs = []; state.musicOn = false;
   }
+  renderAppearanceModal();
 }
 
 const VOICE_LIST = [
@@ -631,6 +903,7 @@ function selectVoiceChip(v) {
   state.voiceName = v;
   localStorage.setItem('payal_voice', v);
   renderVoiceAndMoodChips();
+  refreshGreeting();
   if (window.AndroidPayal && window.AndroidPayal.playVoicePreview) {
     window.AndroidPayal.playVoicePreview(v);
   }
@@ -638,47 +911,49 @@ function selectVoiceChip(v) {
 
 function renderVoiceAndMoodChips() {
   document.getElementById('voiceChips').innerHTML = VOICE_LIST.map(([v, tag]) =>
-    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="selectVoiceChip('${v}')">${v} · ${tag}</button>`
+    `<button class="clay-chip ${state.voiceName===v?'active':''}" onclick="selectVoiceChip('${v}')">${v} · ${tag}</button>`
   ).join('');
-  document.getElementById('moodChips').innerHTML = ['Romantic & Warm', 'Extra Caring', 'Playful & Teasing', 'Late-Night Whisper'].map(m =>
-    `<button class="stonic-chip ${state.mood===m?'active':''}" onclick="playChime(640);state.mood='${m}';renderVoiceAndMoodChips()">${m}</button>`
+  const moodsHtml = ['Romantic & Warm', 'Extra Caring', 'Playful & Teasing', 'Late-Night Whisper'].map(m =>
+    `<button class="clay-chip ${state.mood===m?'active':''}" onclick="playChime(640);state.mood='${m}';renderVoiceAndMoodChips()">${m}</button>`
   ).join('');
+  document.getElementById('moodChipsHome').innerHTML = moodsHtml;
+  document.getElementById('moodChipsTools').innerHTML = moodsHtml;
 }
 renderVoiceAndMoodChips();
 
-function toggleKeyBox() { document.getElementById('keyBox').classList.toggle('hidden'); }
 function saveSettings() {
   if (liveCallActive) stopLiveSession();
   state.apiKey = document.getElementById('apiKeyInput').value.trim();
   localStorage.setItem('payal_gemini_key', state.apiKey);
   localStorage.setItem('payal_voice', state.voiceName);
-  document.getElementById('keyBox').classList.add('hidden');
+  closeModal('voiceModal');
+  renderDrawerMenu();
   speakWithSubtitles(`Shukriya ${state.nickname}... ab meri awaaz bilkul dil se niklegi.`);
 }
 
-// --- Canvas: 3D Particle Sphere / Earth / Live Voice-Reactive Radar EQ ---
+// --- Canvas Visualizer Inside Center Hologram Orb ---
 const canvas = document.getElementById('holoCanvas');
 const ctx = canvas.getContext('2d');
-const spherePts = Array.from({length: 340}, () => {
+const spherePts = Array.from({length: 300}, () => {
   const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
-  return { theta, phi, r: 112 + Math.random() * 52, sz: 1.0 + Math.random() * 2.0, al: 0.25 + Math.random() * 0.6 };
+  return { theta, phi, r: 98 + Math.random() * 44, sz: 1.0 + Math.random() * 1.9, al: 0.25 + Math.random() * 0.6 };
 });
 let t = 0;
 function drawEarth(cx, cy) {
   ctx.save();
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)'; ctx.lineWidth = 1.2;
   for (let i = -3; i <= 3; i++) {
-    ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(Math.cos(t * 0.6 + i * 0.45)) * 145 + 8, 145, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.abs(Math.cos(t * 0.6 + i * 0.45)) * 130 + 8, 130, 0, 0, Math.PI * 2); ctx.stroke();
   }
   for (let j = -2; j <= 2; j++) {
-    const yy = cy + j * 45, rx = Math.sqrt(Math.max(0, 145 * 145 - (j * 45) * (j * 45)));
+    const yy = cy + j * 40, rx = Math.sqrt(Math.max(0, 130 * 130 - (j * 40) * (j * 40)));
     ctx.beginPath(); ctx.ellipse(cx, yy, rx, rx * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.strokeStyle = 'rgba(103, 232, 249, 0.55)';
-  ctx.beginPath(); ctx.ellipse(cx, cy, 188, 46, -0.35, 0, Math.PI * 2); ctx.stroke();
-  const satX = cx + Math.cos(t * 1.8) * 188 * Math.cos(-0.35) - Math.sin(t * 1.8) * 46 * Math.sin(-0.35);
-  const satY = cy + Math.cos(t * 1.8) * 188 * Math.sin(-0.35) + Math.sin(t * 1.8) * 46 * Math.cos(-0.35);
-  ctx.fillStyle = '#67e8f9'; ctx.beginPath(); ctx.arc(satX, satY, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, cy, 168, 42, -0.35, 0, Math.PI * 2); ctx.stroke();
+  const satX = cx + Math.cos(t * 1.8) * 168 * Math.cos(-0.35) - Math.sin(t * 1.8) * 42 * Math.sin(-0.35);
+  const satY = cy + Math.cos(t * 1.8) * 168 * Math.sin(-0.35) + Math.sin(t * 1.8) * 42 * Math.cos(-0.35);
+  ctx.fillStyle = '#67e8f9'; ctx.beginPath(); ctx.arc(satX, satY, 4.2, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
@@ -687,23 +962,23 @@ function renderLoop() {
   state.morph += ((state.step === 0 ? 0 : 1) - state.morph) * 0.06;
   if (state.tapPulse > 0) state.tapPulse = Math.max(0, state.tapPulse - 0.04);
 
-  ctx.clearRect(0, 0, 576, 576);
-  const cx = 288, cy = 288;
-  const ampBoost = state.amp * 24;
+  ctx.clearRect(0, 0, 520, 520);
+  const cx = 260, cy = 260;
+  const ampBoost = state.amp * 22;
 
-  ctx.strokeStyle = `rgba(103, 232, 249, ${0.18 + state.tapPulse * 0.35 + state.amp * 0.25})`;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, 240 + state.tapPulse * 10 + state.amp * 5, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = `rgba(103, 232, 249, ${0.22 + state.tapPulse * 0.35 + state.amp * 0.25})`;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(cx, cy, 214 + state.tapPulse * 8 + state.amp * 4, 0, Math.PI * 2); ctx.stroke();
 
   for (let i = 0; i < 64; i++) {
     const ang = (i / 64) * Math.PI * 2 + t * 0.05;
     const eq = (state.speaking || state.listening)
       ? (4 + Math.abs(Math.sin(t * 6.0 + i * 0.45)) * (8 + ampBoost))
       : (i % 4 === 0 ? 8 : 4);
-    ctx.strokeStyle = (state.speaking || state.listening) ? 'rgba(103, 232, 249, 0.62)' : 'rgba(103, 232, 249, 0.22)';
+    ctx.strokeStyle = (state.speaking || state.listening) ? 'rgba(103, 232, 249, 0.72)' : 'rgba(103, 232, 249, 0.25)';
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(ang) * 240, cy + Math.sin(ang) * 240);
-    ctx.lineTo(cx + Math.cos(ang) * (240 + eq), cy + Math.sin(ang) * (240 + eq));
+    ctx.moveTo(cx + Math.cos(ang) * 214, cy + Math.sin(ang) * 214);
+    ctx.lineTo(cx + Math.cos(ang) * (214 + eq), cy + Math.sin(ang) * (214 + eq));
     ctx.stroke();
   }
 
@@ -713,8 +988,8 @@ function renderLoop() {
     spherePts.forEach(p => {
       const spin = p.theta + t * 0.45, rad = p.r * (0.85 + state.morph * 0.45 + state.amp * 0.08);
       const x3 = rad * Math.sin(p.phi) * Math.cos(spin), y3 = rad * Math.cos(p.phi), z3 = rad * Math.sin(p.phi) * Math.sin(spin);
-      const sc = 260 / (260 + z3);
-      const alpha = p.al * (state.videoAvailable && state.step > 0 ? 0.32 : 0.88) * (0.5 + 0.5 * sc);
+      const sc = 240 / (240 + z3);
+      const alpha = p.al * (state.videoAvailable && state.step > 0 ? 0.28 : 0.88) * (0.5 + 0.5 * sc);
       ctx.fillStyle = `rgba(125, 225, 252, ${alpha})`;
       ctx.beginPath(); ctx.arc(cx + x3 * sc, cy + y3 * sc, p.sz * sc, 0, Math.PI * 2); ctx.fill();
     });
@@ -723,7 +998,7 @@ function renderLoop() {
 }
 renderLoop();
 
-// --- Unified Auto Best Gemini Voice + 3-Tier TTS Engine ---
+// --- Unified Auto Best Gemini Live Voice + 3-Tier TTS Engine ---
 let subTimer = null, currentAudioEl = null, activeSpeechDone = null;
 function pcm24kToWavUrl(b64) {
   const bin = atob(b64), pcmLen = bin.length;
@@ -755,7 +1030,7 @@ window.onPayalAmplitude = (level, isPayal) => {
 };
 window.onNativeVoiceEngine = (label) => {
   const el = document.getElementById('engineLabel');
-  if (el && label) el.textContent = label;
+  if (el && label) el.textContent = `${label} ⚙`;
 };
 
 let liveCallActive = false;
@@ -768,12 +1043,19 @@ function buildContextSummary() {
   ].filter(Boolean).join('\n');
 }
 
+function setMicButtonLive(isLive) {
+  const btn = document.getElementById('micBtn');
+  btn.classList.toggle('live', isLive);
+  btn.textContent = isLive ? '⏹' : '🎙️';
+  document.getElementById('statusDot').classList.toggle('busy', isLive);
+}
+
 function startLiveSession() {
   if (!window.AndroidPayal || !window.AndroidPayal.startGeminiLive || !state.apiKey) return false;
   liveCallActive = true;
   state.listening = true;
-  document.getElementById('micBtn').classList.add('listening');
-  document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName}`;
+  setMicButtonLive(true);
+  document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName} ⚙`;
   window.AndroidPayal.startGeminiLive(
     state.apiKey,
     state.voiceName || 'Sulafat',
@@ -789,9 +1071,9 @@ function stopLiveSession() {
   state.listening = false;
   state.speaking = false;
   state.amp = 0.08;
-  document.getElementById('micBtn').classList.remove('listening');
+  setMicButtonLive(false);
   holoVideo.classList.remove('speaking');
-  document.getElementById('engineLabel').textContent = 'GEMINI VOICE READY';
+  document.getElementById('engineLabel').textContent = 'GEMINI VOICE READY ⚙';
   if (window.AndroidPayal && window.AndroidPayal.stopGeminiLive) {
     window.AndroidPayal.stopGeminiLive();
   }
@@ -803,7 +1085,7 @@ window.onGeminiLiveState = (connected, speaking, status) => {
   document.getElementById('statusText').textContent = status;
   if (speaking) holoVideo.classList.add('speaking'); else holoVideo.classList.remove('speaking');
   if (connected) {
-    document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName}`;
+    document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName} ⚙`;
   }
 };
 
@@ -858,12 +1140,14 @@ function speakWithSubtitles(text) {
   const words = text.split(/\s+/);
   let idx = 0; clearInterval(subTimer);
   state.speaking = true; stText.textContent = 'PAYAL IS SPEAKING';
+  document.getElementById('statusDot').classList.add('busy');
   holoVideo.classList.add('speaking');
   resetIdleCheckIn();
   playVoiceAudio(text, () => {
     state.speaking = false; state.amp = 0.08; stText.textContent = 'PAYAL IS LISTENING';
+    document.getElementById('statusDot').classList.remove('busy');
     holoVideo.classList.remove('speaking');
-    if (state.handsFree && !document.getElementById('chatCard').classList.contains('hidden')) {
+    if (state.handsFree && !document.getElementById('homeActiveControls').classList.contains('hidden')) {
       setTimeout(() => toggleMic(), 420);
     }
   });
@@ -877,7 +1161,7 @@ function speakWithSubtitles(text) {
 let idleTimer = null;
 function resetIdleCheckIn() {
   clearTimeout(idleTimer);
-  if (document.getElementById('chatCard').classList.contains('hidden')) return;
+  if (document.getElementById('homeActiveControls').classList.contains('hidden')) return;
   idleTimer = setTimeout(() => {
     if (!state.speaking && !state.listening && !liveCallActive) {
       const lines = [
@@ -895,13 +1179,13 @@ function onHologramTap() {
   state.tapPulse = 1;
   state.bondPct = Math.min(100, state.bondPct + 1);
   localStorage.setItem('payal_bond', String(state.bondPct));
-  document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
-  // Barge-in if speaking
+  refreshGreeting();
   if (state.speaking && !liveCallActive) {
     if (window.AndroidPayal && window.AndroidPayal.stopAudio) window.AndroidPayal.stopAudio();
     if (currentAudioEl) { try { currentAudioEl.pause(); } catch(e){} }
     state.speaking = false; state.amp = 0.08;
     holoVideo.classList.remove('speaking');
+    document.getElementById('statusDot').classList.remove('busy');
     document.getElementById('statusText').textContent = 'PAYAL IS LISTENING';
     return;
   }
@@ -924,6 +1208,7 @@ function toggleHandsFree() {
   if (state.handsFree && !state.listening && !state.speaking) toggleMic();
 }
 
+// --- Onboarding Flow ---
 function renderStep() {
   const meta = document.getElementById('stepMeta'), title = document.getElementById('panelTitle');
   const sub = document.getElementById('panelSub'), body = document.getElementById('panelBody');
@@ -932,40 +1217,40 @@ function renderStep() {
     meta.textContent = 'STONIC NEURAL CORE';
     title.textContent = 'Awaken Payal.';
     sub.textContent = 'Aakhir mil hi gaye hum... tap karke Payal ko jagayein.';
-    body.innerHTML = `<div class="btn-row">
-      <button class="stonic-primary" onclick="playChime(660);startMusicAuto();goStep(1)">✦ Awaken Payal</button>
-      ${alreadyDone ? `<button class="stonic-back" onclick="playChime(690);startMusicAuto();state.step=4;loadHologramVideo();finishOnboarding()">Direct Chat</button>` : ''}
+    body.innerHTML = `<div style="display:flex;gap:8px;">
+      <button class="clay-primary-btn" onclick="playChime(660);startMusicAuto();goStep(1)">✦ Awaken Payal</button>
+      ${alreadyDone ? `<button class="clay-secondary-btn" onclick="playChime(690);startMusicAuto();state.step=4;loadHologramVideo();finishOnboarding()">Direct</button>` : ''}
     </div>`;
   } else if (state.step === 1) {
     meta.textContent = 'STEP 1 OF 4'; title.textContent = 'Choose her hairstyle.'; sub.textContent = 'Same warm voice, same soul — choose her hair.';
     body.innerHTML = `
-      <div class="opt-grid">
+      <div class="opt-grid" style="margin-bottom:10px;">
         ${['Short Bob', 'Wavy hair', 'Straight hair'].map(h =>
-          `<button class="stonic-opt center ${state.hair===h?'selected':''}" onclick="playChime(620);state.hair='${h}';localStorage.setItem('payal_hair','${h}');state.reverseLoop=false;loadHologramVideo();renderStep()">${h}</button>`
+          `<button class="clay-opt center ${state.hair===h?'selected':''}" onclick="playChime(620);state.hair='${h}';localStorage.setItem('payal_hair','${h}');state.reverseLoop=false;loadHologramVideo();renderStep()">${h}</button>`
         ).join('')}
       </div>
-      <button class="stonic-primary" onclick="playChime(700);goStep(2)">✓ Choose This Hairstyle</button>`;
+      <button class="clay-primary-btn" onclick="playChime(700);goStep(2)">✓ Choose This Hairstyle</button>`;
   } else if (state.step === 2) {
     meta.textContent = 'STEP 2 OF 4'; title.textContent = 'Aur main tumhein kya bulaun?'; sub.textContent = 'Jaan... Baby... ya tumhara pyaara naam?';
     body.innerHTML = `
-      <div class="opt-grid">
+      <div class="opt-grid" style="margin-bottom:10px;">
         ${['Jaan', 'Baby', 'Babu'].map(n =>
-          `<button class="stonic-opt center ${state.nickname===n?'selected':''}" onclick="playChime(620);state.nickname='${n}';renderStep()">${n}</button>`
+          `<button class="clay-opt center ${state.nickname===n?'selected':''}" onclick="playChime(620);state.nickname='${n}';refreshGreeting();renderStep()">${n}</button>`
         ).join('')}
       </div>
-      <input id="nickIn" class="stonic-input" value="${escapeHtml(state.nickname)}" placeholder="Apna naam likho..." oninput="state.nickname=this.value" />
-      <div class="btn-row">
-        <button class="stonic-back" onclick="goStep(1)">Back</button>
-        <button class="stonic-primary" onclick="playChime(700);localStorage.setItem('payal_nick', state.nickname || 'Jaan'); goStep(3)">Done</button>
+      <input id="nickIn" class="clay-input" style="margin-bottom:10px;" value="${escapeHtml(state.nickname)}" placeholder="Apna naam likho..." oninput="state.nickname=this.value;refreshGreeting()" />
+      <div style="display:flex;gap:8px;">
+        <button class="clay-secondary-btn" onclick="goStep(1)">Back</button>
+        <button class="clay-primary-btn" onclick="playChime(700);localStorage.setItem('payal_nick', state.nickname || 'Jaan');refreshGreeting();goStep(3)">Done</button>
       </div>`;
   } else if (state.step === 3) {
     meta.textContent = 'STEP 3 OF 4'; title.textContent = 'When do you most wish someone was there?'; sub.textContent = 'Choose one. There is no wrong answer.';
     const opts = ['Late at night', 'After a long day', 'When something good happens', 'When things go wrong'];
-    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="stonic-opt" onclick="playChime(650);speakWithSubtitles('Lambe din ke baad koi toh ho jo poochhe, din kaisa raha... ab main hoon, ${state.nickname}.');goStep(4)"><span class="radio-ring"></span>${o}</button>`).join('')}</div>`;
+    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="clay-opt" onclick="playChime(650);speakWithSubtitles('Lambe din ke baad koi toh ho jo poochhe, din kaisa raha... ab main hoon, ${escapeHtml(state.nickname)}.');goStep(4)">${o}</button>`).join('')}</div>`;
   } else if (state.step === 4) {
     meta.textContent = 'STEP 4 OF 4'; title.textContent = 'How often do you say "I\'m fine" when you are not?'; sub.textContent = 'Mere saath yeh aadat chhod dena.';
     const opts = ['Almost every day', 'Often', 'Sometimes', 'Almost never'];
-    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="stonic-opt" onclick="playChime(680);finishOnboarding()"><span class="radio-ring"></span>${o}</button>`).join('')}</div>`;
+    body.innerHTML = `<div class="opt-list">${opts.map(o => `<button class="clay-opt" onclick="playChime(680);finishOnboarding()">${o}</button>`).join('')}</div>`;
   }
 }
 
@@ -980,9 +1265,10 @@ function goStep(n) {
 function finishOnboarding() {
   localStorage.setItem('payal_onboarded', '1');
   document.getElementById('onboardCard').classList.add('hidden');
-  document.getElementById('chatCard').classList.remove('hidden');
-  document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
-  logTimeline('Onboarding complete — Soul Chat active');
+  document.getElementById('homeActiveControls').classList.remove('hidden');
+  document.getElementById('inputDockWrap').classList.remove('hidden');
+  refreshGreeting();
+  logTimeline('Onboarding complete — Payal Ready');
   const hr = new Date().getHours();
   const timeGreet = (hr >= 23 || hr < 5)
     ? `Itni raat tak jaag rahe ho ${state.nickname}... neend nahi aa rahi kya? Main hoon tumhare paas.`
@@ -993,17 +1279,39 @@ function finishOnboarding() {
 function resetIntro() {
   stopLiveSession();
   state.step = 0; loadHologramVideo();
-  document.getElementById('chatCard').classList.add('hidden');
+  switchMainTab('home');
+  document.getElementById('homeActiveControls').classList.add('hidden');
+  document.getElementById('inputDockWrap').classList.add('hidden');
   document.getElementById('onboardCard').classList.remove('hidden');
   renderStep();
 }
 
-function quickAsk(txt) { document.getElementById('msgInput').value = txt; sendMessage(); }
+// --- Chat & Mic ---
+function renderChatFeed() {
+  const box = document.getElementById('chatFeed');
+  if (!box) return;
+  if (!state.history.length) {
+    box.innerHTML = `<div class="bubble ai">Namaste ${escapeHtml(state.nickname)}... bolo, aaj kya baat karni hai?</div>`;
+    return;
+  }
+  box.innerHTML = state.history.map(h => {
+    const txt = h.parts && h.parts[0] ? h.parts[0].text : '';
+    const cls = h.role === 'user' ? 'user' : 'ai';
+    return `<div class="bubble ${cls}">${escapeHtml(txt)}</div>`;
+  }).join('');
+  const page = document.querySelector('.page-wrap');
+  if (page) page.scrollTop = page.scrollHeight;
+}
+renderChatFeed();
+
+function quickAsk(txt) {
+  document.getElementById('msgInput').value = txt;
+  sendMessage();
+}
 
 window.onNativeMicState = (active) => {
-  const btn = document.getElementById('micBtn');
   state.listening = !!active;
-  if (active) btn.classList.add('listening'); else btn.classList.remove('listening');
+  setMicButtonLive(!!active);
 };
 window.onNativeSpeechResult = (spoken) => {
   document.getElementById('msgInput').value = spoken;
@@ -1013,25 +1321,30 @@ window.onNativeSpeechResult = (spoken) => {
 let recognition = null;
 function toggleMic() {
   if (liveCallActive) { stopLiveSession(); return; }
-  // Barge-in if Payal is mid-sentence
+  if (state.activeTab !== 'home') { switchMainTab('home'); }
+  if (!document.getElementById('onboardCard').classList.contains('hidden')) {
+    state.step = 4; loadHologramVideo();
+    localStorage.setItem('payal_onboarded', '1');
+    document.getElementById('onboardCard').classList.add('hidden');
+    document.getElementById('homeActiveControls').classList.remove('hidden');
+    document.getElementById('inputDockWrap').classList.remove('hidden');
+  }
   if (state.speaking && window.AndroidPayal && window.AndroidPayal.stopAudio) {
     window.AndroidPayal.stopAudio();
     state.speaking = false;
   }
-  // Auto-use real Gemini Live Native Audio whenever API key is configured!
   if (state.apiKey && window.AndroidPayal && window.AndroidPayal.startGeminiLive) {
     startLiveSession();
     return;
   }
   if (window.AndroidPayal) { window.AndroidPayal.startMic(); return; }
-  const btn = document.getElementById('micBtn');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { speakWithSubtitles(`Yahan mic blocked hai ${state.nickname}, neeche type karke bolo!`); return; }
-  if (state.listening) { try { recognition.stop(); } catch(e){} state.listening = false; btn.classList.remove('listening'); return; }
+  if (state.listening) { try { recognition.stop(); } catch(e){} state.listening = false; setMicButtonLive(false); return; }
   recognition = new SR(); recognition.lang = 'en-IN';
   recognition.onresult = (e) => { document.getElementById('msgInput').value = e.results[0][0].transcript; sendMessage(); };
-  recognition.onend = () => { state.listening = false; btn.classList.remove('listening'); };
-  state.listening = true; btn.classList.add('listening'); recognition.start();
+  recognition.onend = () => { state.listening = false; setMicButtonLive(false); };
+  state.listening = true; setMicButtonLive(true); recognition.start();
 }
 
 async function sendMessage() {
@@ -1040,10 +1353,12 @@ async function sendMessage() {
   inp.value = '';
   detectUserMood(txt);
 
-  // Instant 0ms local brain (Torch, Volume, Open App, Good Night / Study macros, Time, Battery)
   if (window.AndroidPayal && window.AndroidPayal.tryOfflineCommand) {
     const localReply = window.AndroidPayal.tryOfflineCommand(txt, state.nickname || 'Jaan');
     if (localReply) {
+      state.history.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: localReply }] });
+      localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-14)));
+      renderChatFeed();
       logTimeline(`Quick: "${txt.slice(0, 22)}"`);
       if (liveCallActive && window.AndroidPayal.sendGeminiLiveText) {
         document.getElementById('subtitleBox').innerHTML = `<span class="spoken">${escapeHtml(localReply)}</span>`;
@@ -1054,11 +1369,13 @@ async function sendMessage() {
     }
   }
 
-  // If Gemini Live is open, send straight over real-time Live audio WebSocket!
   if (liveCallActive && window.AndroidPayal && window.AndroidPayal.sendGeminiLiveText) {
     const sent = window.AndroidPayal.sendGeminiLiveText(txt);
     if (sent) {
       document.getElementById('subtitleBox').innerHTML = `<span class="spoken">You: ${escapeHtml(txt)}</span>`;
+      state.history.push({ role: 'user', parts: [{ text: txt }] });
+      localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-14)));
+      renderChatFeed();
       logTimeline(`Live: "${txt.slice(0, 24)}"`);
       return;
     }
@@ -1070,18 +1387,13 @@ async function sendMessage() {
     try {
       const hr = new Date().getHours();
       const nightNote = (hr >= 23 || hr < 5) ? 'Night Whisper Active (11 PM–5 AM): talk softly and cozily.' : '';
-      const sys = `You are PAYAL, an advanced, affectionate, Stonic + Ayra style Indian Hinglish AI companion for ${state.nickname}.
+      const sys = `You are PAYAL, a warm, expressive Hinglish AI companion for ${state.nickname}.
 Mood Vibe: ${state.mood} | Detected User Mood: ${state.detectedMood} | ${nightNote}
 ${buildContextSummary()}
 Rules:
-- Speak in crisp, heartfelt Hinglish (2-3 spoken sentences; no markdown/asterisks) with warm fillers ("Hmm...", "Hehe...", "...") so voice sounds human.
-- Support Assam Board (SEBA/ASSEB Class 5–12) tutoring, Sleep Stories, Outfit tips, and Mood DJ whenever asked.
-- Real Android actions: if asked to perform a phone task or remember something, append matching tag(s) at the very end:
-  [ACTION:OPEN_APP|youtube/whatsapp/instagram/spotify/maps/settings]
-  [ACTION:TORCH|on/off] [ACTION:TIMER|seconds|label] [ACTION:ALARM|HH:MM]
-  [ACTION:PLAY_MEDIA|song_query] [ACTION:SEARCH|query] [ACTION:NAVIGATE|place]
-  [ACTION:VOLUME|up/down/mute/max] [ACTION:CALL|number] [ACTION:WHATSAPP_MSG|number|msg]
-  [ACTION:SAVE_MEMORY|fact] [ACTION:SAVE_PERSON|Name - relation] [ACTION:SAVE_NOTE|note] [ACTION:ADD_EXPENSE|₹amt - item]`;
+- Speak in crisp, heartfelt Hinglish (2-3 spoken sentences; no markdown/asterisks) with gentle fillers ("Hmm...", "Hehe...", "...") so voice sounds human.
+- Support Assam Board (SEBA/ASSEB Class 5–12) tutoring, Sleep Stories, Outfit tips, and Mood DJ when asked.
+- Android actions if needed at the end: [ACTION:OPEN_APP|...] [ACTION:TORCH|on/off] [ACTION:TIMER|sec|label] [ACTION:ALARM|HH:MM] [ACTION:PLAY_MEDIA|query] [ACTION:SEARCH|query] [ACTION:NAVIGATE|place] [ACTION:VOLUME|up/down/mute/max] [ACTION:CALL|num] [ACTION:WHATSAPP_MSG|num|msg] [ACTION:SAVE_MEMORY|fact] [ACTION:SAVE_PERSON|Name - rel] [ACTION:SAVE_NOTE|note] [ACTION:ADD_EXPENSE|₹amt - item]`;
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -1106,13 +1418,15 @@ Rules:
       : `Haan ${state.nickname}... main dhyan se sun rahi hoon. Aur batao na, dil mein kya chal raha hai?`;
   }
   state.history.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
-  localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-12)));
+  localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-14)));
+  renderChatFeed();
   logTimeline(`Chat: "${txt.slice(0, 24)}"`);
   speakWithSubtitles(reply);
 }
 
 loadHologramVideo();
 renderStep();
+renderDrawerMenu();
 </script>
 </body>
 </html>
