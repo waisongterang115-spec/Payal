@@ -51,7 +51,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("mp4")
+        noCompress += listOf("mp4", "ogg")
     }
 }
 

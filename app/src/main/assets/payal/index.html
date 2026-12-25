@@ -108,12 +108,14 @@
 
   .status-line {
     font-size: 10px;
-    letter-spacing: 2.2px;
+    letter-spacing: 2.0px;
     text-transform: uppercase;
     color: var(--muted);
     display: flex;
     align-items: center;
     gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .dot-live {
     width: 6px; height: 6px; border-radius: 50%;
@@ -151,11 +153,11 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
   .step-meta {
-    font-size: 10px; letter-spacing: 2.2px; color: var(--cyan);
-    text-transform: uppercase; margin-bottom: 6px; opacity: 0.85;
+    font-size: 10px; letter-spacing: 2.0px; color: var(--cyan);
+    text-transform: uppercase; margin-bottom: 6px; opacity: 0.88;
   }
   .panel-title { font-size: 18.5px; font-weight: 500; margin-bottom: 5px; color: #f4fbff; }
-  .panel-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+  .panel-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
 
   .opt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
   .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
@@ -249,15 +251,22 @@
     transition: all 0.2s;
   }
   .dock-btn.listening {
-    background: rgba(239, 68, 68, 0.3);
-    border-color: #f87171; color: #fca5a5;
-    box-shadow: 0 0 16px rgba(248, 113, 113, 0.45);
+    background: rgba(239, 68, 68, 0.32);
+    border-color: #f87171; color: #fecaca;
+    box-shadow: 0 0 18px rgba(248, 113, 113, 0.55);
   }
 
   .timeline-list {
-    max-height: 110px; overflow-y: auto; font-size: 11.5px;
-    color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px;
+    max-height: 125px; overflow-y: auto; font-size: 11.5px;
+    color: var(--muted); display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px;
   }
+  .mem-item {
+    background: rgba(8, 24, 36, 0.6);
+    border: 1px solid rgba(148, 226, 245, 0.12);
+    border-radius: 10px; padding: 6px 9px; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .mem-cat { color: var(--cyan); font-size: 9.5px; text-transform: uppercase; letter-spacing: 1px; margin-right: 4px; }
 
   .ticker-bar {
     border-top: 1px solid rgba(103, 232, 249, 0.1);
@@ -279,7 +288,7 @@
     <div class="brand">✦ STONIC <span class="tag">PAYAL</span></div>
     <div class="top-actions">
       <button id="viewBtn" class="micro-btn active" onclick="toggleViewMode()">✦ Holo</button>
-      <button id="focusBtn" class="micro-btn" onclick="toggleFocusPanel()">⏱ Focus</button>
+      <button id="focusBtn" class="micro-btn" onclick="toggleFocusPanel()">✦ Brain</button>
       <button id="musicBtn" class="micro-btn" onclick="toggleMusic()">♫ Music</button>
       <button class="micro-btn" onclick="toggleKeyBox()">⚙ Voice/API</button>
     </div>
@@ -294,7 +303,8 @@
     <div class="status-line">
       <span class="dot-live"></span>
       <span id="statusText">PAYAL IS AWAKENING</span>
-      <span id="heartBadge" style="color:var(--pink);margin-left:4px;letter-spacing:1px;">♥ BOND 84%</span>
+      <span id="heartBadge" style="color:var(--pink);margin-left:2px;letter-spacing:1px;">♥ BOND 84%</span>
+      <span id="weatherBadge" style="color:var(--cyan);font-size:9.5px;opacity:0.85;"></span>
     </div>
 
     <div id="subtitleBox" class="subtitle-box">
@@ -303,9 +313,9 @@
 
     <div id="keyBox" class="glass-hud hidden">
       <div class="step-meta">GEMINI HUMAN VOICE & API</div>
-      <p class="panel-sub">Gemini API key daalne par real Gemini Voice bajegi; bina key ke bhi neural female voice chalegi.</p>
+      <p class="panel-sub">Gemini API key save hote hi 🎙️ dabane par seedhe asli Gemini Live Human Voice chalegi; voice chip tap karke preview sunein.</p>
       <input id="apiKeyInput" class="stonic-input" type="password" placeholder="Gemini API Key (AIzaSy...)" />
-      <div class="step-meta">GEMINI FEMALE VOICE</div>
+      <div class="step-meta">GEMINI FEMALE VOICE (TAP TO PREVIEW)</div>
       <div class="chip-row" id="voiceChips"></div>
       <div class="btn-row">
         <button class="stonic-back" onclick="toggleKeyBox()">Close</button>
@@ -315,14 +325,46 @@
 
     <div id="focusPanel" class="glass-hud hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="step-meta" style="margin-bottom:0;">AWARENESS TIMELINE & FOCUS</span>
+        <div class="chip-row" style="margin-bottom:0;">
+          <button id="tabFocusBtn" class="stonic-chip active" onclick="switchBrainTab('focus')">⏱ Focus</button>
+          <button id="tabMemBtn" class="stonic-chip" onclick="switchBrainTab('memory')">🧠 Yaadein</button>
+          <button id="tabModesBtn" class="stonic-chip" onclick="switchBrainTab('modes')">✨ Modes</button>
+        </div>
         <span id="focusTimerLabel" style="font-size:13px;color:var(--cyan);font-weight:600;">25:00</span>
       </div>
-      <div class="btn-row" style="margin-bottom:10px;">
-        <button class="stonic-primary" id="focusStartBtn" onclick="toggleFocusTimer()">▶ Start Focus</button>
-        <button class="stonic-back" onclick="addReminderPrompt()">+ Reminder</button>
+
+      <div id="brainTabFocus">
+        <div id="weatherLine" class="panel-sub" style="margin-bottom:8px;">Weather load ho raha hai...</div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="stonic-primary" id="focusStartBtn" onclick="toggleFocusTimer()">▶ Focus</button>
+          <button class="stonic-back" onclick="addReminderPrompt()">+ Remind</button>
+        </div>
+        <div class="chip-row">
+          <button class="stonic-chip" onclick="runSmartPrompt('good night sone ja raha hoon')">🌙 Good Night Macro</button>
+          <button class="stonic-chip" onclick="runSmartPrompt('study mode on karo')">📚 Study Mode Macro</button>
+        </div>
+        <div id="timelineBox" class="timeline-list"></div>
       </div>
-      <div id="timelineBox" class="timeline-list"></div>
+
+      <div id="brainTabMemory" class="hidden">
+        <div class="chat-dock" style="margin-bottom:8px;">
+          <input id="quickNoteInput" class="stonic-input" style="margin-bottom:0;" placeholder="Koi note, dost ya kharcha likho..." onkeydown="if(event.key==='Enter') saveManualNote()" />
+          <button class="dock-btn" onclick="saveManualNote()" title="Save">+</button>
+        </div>
+        <div id="memoryListBox" class="timeline-list"></div>
+      </div>
+
+      <div id="brainTabModes" class="hidden">
+        <p class="panel-sub">Ayra ke smart modes ab Payal mein — tap karte hi live baat shuru hogi:</p>
+        <div class="chip-row">
+          <button class="stonic-chip" onclick="runSmartPrompt('Assam Board Class 10 SEBA ke hisaab se mujhe padhao — main kya poochhna chahta hoon poochho')">🎓 Assam Board (5–12)</button>
+          <button class="stonic-chip" onclick="runSmartPrompt('Mere mood ke hisaab se ek mast gaana play karo')">🎵 Mood DJ</button>
+          <button class="stonic-chip" onclick="runSmartPrompt('Sone ka time ho gaya, ek pyari aur shant sleep story sunao')">🌙 Sleep Story</button>
+          <button class="stonic-chip" onclick="runSmartPrompt('Aaj ke mausam ke hisaab se kya pehnu aur grooming tip do')">🧥 Outfit Coach</button>
+          <button class="stonic-chip" onclick="runSmartPrompt('Real-time voice translator bano — main jo bolunga use English aur Assamese mein translate karna')">🗣️ Translator</button>
+        </div>
+      </div>
+
       <button class="stonic-back" style="width:100%;" onclick="toggleFocusPanel()">Close</button>
     </div>
 
@@ -337,7 +379,6 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span class="step-meta" style="margin-bottom:0;" id="engineLabel">GEMINI VOICE READY</span>
         <div style="display:flex;gap:6px;">
-          <button id="liveCallBtn" class="micro-btn" onclick="toggleGeminiLive()">🎙️ Live Call</button>
           <button id="handsFreeBtn" class="micro-btn" onclick="toggleHandsFree()">∞ Auto</button>
           <button class="micro-btn" onclick="resetIntro()">↺</button>
         </div>
@@ -346,53 +387,127 @@
       <div class="chip-row">
         <button class="stonic-chip" onclick="quickAsk('Aaj bahut thak gaya hoon')">Aaj thak gaya</button>
         <button class="stonic-chip" onclick="quickAsk('Kuch pyara sunao na')">Kuch pyara sunao</button>
-        <button class="stonic-chip" onclick="quickAsk('Mera mood thoda off hai')">Mood off hai</button>
+        <button class="stonic-chip" onclick="quickAsk('YouTube kholo')">YouTube kholo</button>
       </div>
       <div class="chat-dock">
-        <button id="micBtn" class="dock-btn" onclick="toggleMic()" title="Speak">🎙️</button>
-        <input id="msgInput" class="stonic-input" style="margin-bottom:0;" placeholder="Payal se kuch bhi kaho..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button id="micBtn" class="dock-btn" onclick="toggleMic()" title="Gemini Live / Mic">🎙️</button>
+        <input id="msgInput" class="stonic-input" style="margin-bottom:0;" placeholder="Payal se bolo ya phone command do..." onkeydown="if(event.key==='Enter') sendMessage()" />
         <button class="dock-btn" onclick="sendMessage()" title="Send">➤</button>
       </div>
     </div>
   </div>
 
   <div class="ticker-bar">
-    <span id="tickerText" class="ticker-track">✦ PAYAL CINEMA EDITION • Human Neural Voice Ready • Tap Hologram to feel response • ∞ Auto-Listen supported</span>
+    <span id="tickerText" class="ticker-track">✦ PAYAL PRO • Auto Gemini Live Human Voice • Phone Control • Memories & Weather Active</span>
   </div>
 
 <script>
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 const state = {
   step: 0,
   morph: 0,
   viewMode: 'hologram',
-  hair: 'Wavy hair',
+  hair: localStorage.getItem('payal_hair') || 'Wavy hair',
   nickname: localStorage.getItem('payal_nick') || 'Jaan',
   mood: 'Romantic & Warm',
+  detectedMood: 'Neutral',
   voiceName: localStorage.getItem('payal_voice') || 'Sulafat',
   apiKey: localStorage.getItem('payal_gemini_key') || '',
+  weather: '',
   speaking: false,
   listening: false,
   handsFree: false,
+  amp: 0.08,
   bondPct: Number(localStorage.getItem('payal_bond') || '84'),
+  tapPctPulse: 0,
   tapPulse: 0,
   musicOn: false,
   videoAvailable: true,
   reverseLoop: false,
   focusSec: 25 * 60,
   focusRunning: false,
+  memories: JSON.parse(localStorage.getItem('payal_memories') || '[]'),
   timeline: JSON.parse(localStorage.getItem('payal_timeline') || '[]'),
   history: JSON.parse(localStorage.getItem('payal_history') || '[]')
 };
 document.getElementById('apiKeyInput').value = state.apiKey;
+
+function detectUserMood(text) {
+  const l = (text || '').toLowerCase();
+  if (['thak', 'tired', 'neend', 'sad', 'dukhi', 'stress', 'pareshan', 'akela', 'mood off'].some(k => l.includes(k))) {
+    state.detectedMood = 'Stressed / Tired';
+  } else if (['khush', 'happy', 'mast', 'awesome', 'badhiya', 'yay', 'maza'].some(k => l.includes(k))) {
+    state.detectedMood = 'Happy / Excited';
+  } else if (['gussa', 'angry', 'irritate', 'bakwas'].some(k => l.includes(k))) {
+    state.detectedMood = 'Frustrated';
+  } else {
+    state.detectedMood = 'Neutral';
+  }
+  return state.detectedMood;
+}
+
+function saveMemoryItem(category, item) {
+  if (!item || !item.trim()) return;
+  const clean = item.trim();
+  const cat = (category || 'memory').toLowerCase();
+  if (state.memories.some(m => m.text === clean && m.cat === cat)) return;
+  state.memories.unshift({ cat, text: clean });
+  state.memories = state.memories.slice(0, 24);
+  localStorage.setItem('payal_memories', JSON.stringify(state.memories));
+  renderMemoryList();
+  logTimeline(`Saved ${cat}: ${clean.slice(0, 22)}`);
+}
+
+window.onPayalMemorySaved = (cat, item) => saveMemoryItem(cat, item);
+
+function renderMemoryList() {
+  const box = document.getElementById('memoryListBox');
+  if (!box) return;
+  if (!state.memories.length) {
+    box.innerHTML = '<div>Abhi koi memory nahi hai — baat karke ya upar likh kar save karein.</div>';
+    return;
+  }
+  box.innerHTML = state.memories.map((m, idx) =>
+    `<div class="mem-item"><span><span class="mem-cat">${escapeHtml(m.cat)}</span>${escapeHtml(m.text)}</span><button class="stonic-chip" style="padding:2px 7px;" onclick="deleteMemory(${idx})">×</button></div>`
+  ).join('');
+}
+function deleteMemory(idx) {
+  state.memories.splice(idx, 1);
+  localStorage.setItem('payal_memories', JSON.stringify(state.memories));
+  renderMemoryList();
+}
+function saveManualNote() {
+  const inp = document.getElementById('quickNoteInput');
+  const v = inp.value.trim();
+  if (!v) return;
+  const cat = /₹|\d+\s*(rs|rupay|spent)/i.test(v) ? 'expense' : 'note';
+  saveMemoryItem(cat, v);
+  inp.value = '';
+}
+renderMemoryList();
 
 function logTimeline(msg) {
   const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   state.timeline.unshift(`• [${ts}] ${msg}`);
   state.timeline = state.timeline.slice(0, 12);
   localStorage.setItem('payal_timeline', JSON.stringify(state.timeline));
-  document.getElementById('timelineBox').innerHTML = state.timeline.map(x => `<div>${x}</div>`).join('');
+  document.getElementById('timelineBox').innerHTML = state.timeline.map(x => `<div>${escapeHtml(x)}</div>`).join('');
 }
-logTimeline('Payal Cinema Core ready');
+logTimeline('Payal Pro Core ready');
+
+window.onPayalWeather = (summary) => {
+  state.weather = summary || '';
+  const badge = document.getElementById('weatherBadge');
+  const line = document.getElementById('weatherLine');
+  if (badge && state.weather) badge.textContent = `• ${state.weather.split(',')[0]}`;
+  if (line && state.weather) line.textContent = `Live Weather: ${state.weather}`;
+};
+if (window.AndroidPayal && window.AndroidPayal.fetchWeatherAsync) {
+  window.AndroidPayal.fetchWeatherAsync();
+}
 
 const holoVideo = document.getElementById('holoVideo');
 function videoPairForHair(h) {
@@ -422,12 +537,29 @@ function toggleViewMode() {
 
 let focusInterval = null;
 function toggleFocusPanel() { document.getElementById('focusPanel').classList.toggle('hidden'); }
+function switchBrainTab(tab) {
+  ['focus', 'memory', 'modes'].forEach(t => {
+    document.getElementById(`brainTab${t[0].toUpperCase()+t.slice(1)}`).classList.toggle('hidden', t !== tab);
+  });
+  document.getElementById('tabFocusBtn').classList.toggle('active', tab === 'focus');
+  document.getElementById('tabMemBtn').classList.toggle('active', tab === 'memory');
+  document.getElementById('tabModesBtn').classList.toggle('active', tab === 'modes');
+}
+function runSmartPrompt(txt) {
+  document.getElementById('focusPanel').classList.add('hidden');
+  if (state.step === 0 || document.getElementById('chatCard').classList.contains('hidden')) {
+    state.step = 4; loadHologramVideo();
+    document.getElementById('onboardCard').classList.add('hidden');
+    document.getElementById('chatCard').classList.remove('hidden');
+  }
+  quickAsk(txt);
+}
 function toggleFocusTimer() {
   const btn = document.getElementById('focusStartBtn');
   if (state.focusRunning) {
-    clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Start Focus';
+    clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Focus';
   } else {
-    state.focusRunning = true; btn.textContent = '❚❚ Pause Focus';
+    state.focusRunning = true; btn.textContent = '❚❚ Pause';
     logTimeline('Focus session started');
     focusInterval = setInterval(() => {
       if (state.focusSec > 0) {
@@ -435,7 +567,7 @@ function toggleFocusTimer() {
         document.getElementById('focusTimerLabel').textContent =
           `${String(Math.floor(state.focusSec / 60)).padStart(2, '0')}:${String(state.focusSec % 60).padStart(2, '0')}`;
       } else {
-        clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Start Focus'; state.focusSec = 25 * 60;
+        clearInterval(focusInterval); state.focusRunning = false; btn.textContent = '▶ Focus'; state.focusSec = 25 * 60;
         logTimeline('Focus completed!');
         speakWithSubtitles(`Shabash ${state.nickname}... focus complete ho gaya! Ab thoda paani pee lo.`);
       }
@@ -444,7 +576,7 @@ function toggleFocusTimer() {
 }
 function addReminderPrompt() {
   const rem = `Payal Reminder: ${state.nickname}, paani pee lena aur apna dhyan rakhna!`;
-  document.getElementById('tickerText').textContent = `✦ REMINDER ACTIVE: ${rem} • PAYAL CINEMA EDITION`;
+  document.getElementById('tickerText').textContent = `✦ REMINDER ACTIVE: ${rem} • PAYAL PRO`;
   logTimeline('Reminder scheduled');
   speakWithSubtitles(`Theek hai ${state.nickname}, maine reminder set kar diya hai!`);
 }
@@ -488,11 +620,25 @@ function toggleMusic() {
   }
 }
 
+const VOICE_LIST = [
+  ['Sulafat', 'Meethi'], ['Aoede', 'Halki'], ['Kore', 'Damdaar'], ['Leda', 'Jawaan'],
+  ['Zephyr', 'Bright'], ['Despina', 'Mulaayam'], ['Vindemiatrix', 'Pyaari'],
+  ['Pulcherrima', 'Sweet'], ['Callirrhoe', 'Befikar'], ['Autonoe', 'Calm'],
+  ['Erinome', 'Saaf'], ['Gacrux', 'Gahri'], ['Laomedeia', 'Josheeli']
+];
+
+function selectVoiceChip(v) {
+  state.voiceName = v;
+  localStorage.setItem('payal_voice', v);
+  renderVoiceAndMoodChips();
+  if (window.AndroidPayal && window.AndroidPayal.playVoicePreview) {
+    window.AndroidPayal.playVoicePreview(v);
+  }
+}
+
 function renderVoiceAndMoodChips() {
-  document.getElementById('voiceChips').innerHTML = [
-    'Sulafat', 'Aoede', 'Leda', 'Zephyr', 'Despina', 'Vindemiatrix', 'Pulcherrima', 'Kore'
-  ].map(v =>
-    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="state.voiceName='${v}';localStorage.setItem('payal_voice','${v}');renderVoiceAndMoodChips()">${v}</button>`
+  document.getElementById('voiceChips').innerHTML = VOICE_LIST.map(([v, tag]) =>
+    `<button class="stonic-chip ${state.voiceName===v?'active':''}" onclick="selectVoiceChip('${v}')">${v} · ${tag}</button>`
   ).join('');
   document.getElementById('moodChips').innerHTML = ['Romantic & Warm', 'Extra Caring', 'Playful & Teasing', 'Late-Night Whisper'].map(m =>
     `<button class="stonic-chip ${state.mood===m?'active':''}" onclick="playChime(640);state.mood='${m}';renderVoiceAndMoodChips()">${m}</button>`
@@ -502,6 +648,7 @@ renderVoiceAndMoodChips();
 
 function toggleKeyBox() { document.getElementById('keyBox').classList.toggle('hidden'); }
 function saveSettings() {
+  if (liveCallActive) stopLiveSession();
   state.apiKey = document.getElementById('apiKeyInput').value.trim();
   localStorage.setItem('payal_gemini_key', state.apiKey);
   localStorage.setItem('payal_voice', state.voiceName);
@@ -509,7 +656,7 @@ function saveSettings() {
   speakWithSubtitles(`Shukriya ${state.nickname}... ab meri awaaz bilkul dil se niklegi.`);
 }
 
-// --- Canvas: 3D Particle Sphere / Earth / Radar EQ ---
+// --- Canvas: 3D Particle Sphere / Earth / Live Voice-Reactive Radar EQ ---
 const canvas = document.getElementById('holoCanvas');
 const ctx = canvas.getContext('2d');
 const spherePts = Array.from({length: 340}, () => {
@@ -542,15 +689,18 @@ function renderLoop() {
 
   ctx.clearRect(0, 0, 576, 576);
   const cx = 288, cy = 288;
+  const ampBoost = state.amp * 24;
 
-  ctx.strokeStyle = `rgba(103, 232, 249, ${0.18 + state.tapPulse * 0.35})`;
+  ctx.strokeStyle = `rgba(103, 232, 249, ${0.18 + state.tapPulse * 0.35 + state.amp * 0.25})`;
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, 240 + state.tapPulse * 10, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 240 + state.tapPulse * 10 + state.amp * 5, 0, Math.PI * 2); ctx.stroke();
 
   for (let i = 0; i < 64; i++) {
     const ang = (i / 64) * Math.PI * 2 + t * 0.05;
-    const eq = state.speaking ? (4 + Math.abs(Math.sin(t * 5.5 + i * 0.5)) * 18) : (i % 4 === 0 ? 8 : 4);
-    ctx.strokeStyle = state.speaking ? 'rgba(103, 232, 249, 0.52)' : 'rgba(103, 232, 249, 0.22)';
+    const eq = (state.speaking || state.listening)
+      ? (4 + Math.abs(Math.sin(t * 6.0 + i * 0.45)) * (8 + ampBoost))
+      : (i % 4 === 0 ? 8 : 4);
+    ctx.strokeStyle = (state.speaking || state.listening) ? 'rgba(103, 232, 249, 0.62)' : 'rgba(103, 232, 249, 0.22)';
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(ang) * 240, cy + Math.sin(ang) * 240);
     ctx.lineTo(cx + Math.cos(ang) * (240 + eq), cy + Math.sin(ang) * (240 + eq));
@@ -561,7 +711,7 @@ function renderLoop() {
     drawEarth(cx, cy);
   } else {
     spherePts.forEach(p => {
-      const spin = p.theta + t * 0.45, rad = p.r * (0.85 + state.morph * 0.45);
+      const spin = p.theta + t * 0.45, rad = p.r * (0.85 + state.morph * 0.45 + state.amp * 0.08);
       const x3 = rad * Math.sin(p.phi) * Math.cos(spin), y3 = rad * Math.cos(p.phi), z3 = rad * Math.sin(p.phi) * Math.sin(spin);
       const sc = 260 / (260 + z3);
       const alpha = p.al * (state.videoAvailable && state.step > 0 ? 0.32 : 0.88) * (0.5 + 0.5 * sc);
@@ -573,7 +723,7 @@ function renderLoop() {
 }
 renderLoop();
 
-// --- 3-Tier Human Voice (Gemini TTS -> Native Edge-TTS SwaraNeural -> Android Offline TTS) ---
+// --- Unified Auto Best Gemini Voice + 3-Tier TTS Engine ---
 let subTimer = null, currentAudioEl = null, activeSpeechDone = null;
 function pcm24kToWavUrl(b64) {
   const bin = atob(b64), pcmLen = bin.length;
@@ -589,66 +739,82 @@ function pcm24kToWavUrl(b64) {
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 function humanStyleCue() {
+  const hr = new Date().getHours();
+  if (hr >= 23 || hr < 5 || state.mood === 'Late-Night Whisper') {
+    return 'Speak in a soft, intimate, breathy late-night Indian Hinglish whisper with gentle pauses';
+  }
   switch (state.mood) {
-    case 'Late-Night Whisper': return 'Speak in a soft, intimate, breathy late-night Indian Hinglish whisper with gentle pauses';
     case 'Playful & Teasing': return 'Speak with a playful, cheerful, smiling Indian Hinglish tone and light chuckle warmth';
     case 'Extra Caring': return 'Speak with deep warmth, gentle empathy, and affectionate Indian Hinglish softness';
     default: return 'Speak warmly with a gentle smile, natural breathy pauses, and expressive Indian Hinglish emotion';
   }
 }
+
+window.onPayalAmplitude = (level, isPayal) => {
+  state.amp = Math.max(0.08, Math.min(1.0, Number(level) || 0.08));
+};
 window.onNativeVoiceEngine = (label) => {
   const el = document.getElementById('engineLabel');
   if (el && label) el.textContent = label;
 };
 
 let liveCallActive = false;
-function toggleGeminiLive() {
-  if (!window.AndroidPayal || !window.AndroidPayal.startGeminiLive) {
-    speakWithSubtitles(`Live Native Audio Android app mein chalega ${state.nickname}.`);
-    return;
-  }
-  const btn = document.getElementById('liveCallBtn');
-  if (liveCallActive) {
-    window.AndroidPayal.stopGeminiLive();
-    liveCallActive = false;
-    btn.classList.remove('active');
-    btn.textContent = '🎙️ Live Call';
-    return;
-  }
-  if (!state.apiKey) {
-    toggleKeyBox();
-    speakWithSubtitles(`Pehle Gemini API key daal kar Save karo ${state.nickname}, phir asli Gemini Live Call chalegi!`);
-    return;
-  }
+function buildContextSummary() {
+  const memText = state.memories.slice(0, 10).map(m => `- [${m.cat}] ${m.text}`).join('\n');
+  return [
+    state.weather ? `Current Weather: ${state.weather}` : '',
+    state.detectedMood !== 'Neutral' ? `Detected User Mood: ${state.detectedMood}` : '',
+    memText ? `Saved Memories & People:\n${memText}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+function startLiveSession() {
+  if (!window.AndroidPayal || !window.AndroidPayal.startGeminiLive || !state.apiKey) return false;
   liveCallActive = true;
-  btn.classList.add('active');
-  btn.textContent = '🔴 End Live';
-  window.AndroidPayal.startGeminiLive(state.apiKey, state.voiceName || 'Sulafat', state.nickname || 'Jaan', state.mood || 'Romantic & Warm');
+  state.listening = true;
+  document.getElementById('micBtn').classList.add('listening');
+  document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName}`;
+  window.AndroidPayal.startGeminiLive(
+    state.apiKey,
+    state.voiceName || 'Sulafat',
+    state.nickname || 'Jaan',
+    state.mood || 'Romantic & Warm',
+    buildContextSummary()
+  );
+  return true;
+}
+
+function stopLiveSession() {
+  liveCallActive = false;
+  state.listening = false;
+  state.speaking = false;
+  state.amp = 0.08;
+  document.getElementById('micBtn').classList.remove('listening');
+  holoVideo.classList.remove('speaking');
+  document.getElementById('engineLabel').textContent = 'GEMINI VOICE READY';
+  if (window.AndroidPayal && window.AndroidPayal.stopGeminiLive) {
+    window.AndroidPayal.stopGeminiLive();
+  }
 }
 
 window.onGeminiLiveState = (connected, speaking, status) => {
   state.speaking = !!speaking;
+  state.listening = liveCallActive && !speaking;
   document.getElementById('statusText').textContent = status;
   if (speaking) holoVideo.classList.add('speaking'); else holoVideo.classList.remove('speaking');
-  const btn = document.getElementById('liveCallBtn');
-  if (!connected && liveCallActive && status.includes('LISTENING')) {
-    liveCallActive = false;
-    btn.classList.remove('active');
-    btn.textContent = '🎙️ Live Call';
+  if (connected) {
+    document.getElementById('engineLabel').textContent = `LIVE GEMINI • ${state.voiceName}`;
   }
 };
 
 window.onGeminiLiveTranscript = (txt, isUser) => {
   const box = document.getElementById('subtitleBox');
-  box.innerHTML = `<span class="spoken">${txt}</span>`;
+  box.innerHTML = `<span class="spoken">${escapeHtml(txt)}</span>`;
 };
 
 window.onGeminiLiveError = (err) => {
-  liveCallActive = false;
-  const btn = document.getElementById('liveCallBtn');
-  btn.classList.remove('active');
-  btn.textContent = '🎙️ Live Call';
-  document.getElementById('subtitleBox').innerHTML = `<span class="spoken">${err}</span>`;
+  stopLiveSession();
+  document.getElementById('subtitleBox').innerHTML = `<span class="spoken">${escapeHtml(err)}</span>`;
 };
 
 window.onNativeTtsComplete = () => {
@@ -668,7 +834,7 @@ async function playVoiceAudio(text, onDone) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${humanStyleCue()}: ${text}` }] }],
+          contents: [{ parts: [{ text: `${humanStyleCue()}. Read ONLY aloud:\n"${text}"` }] }],
           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: state.voiceName } } } }
         })
       });
@@ -695,15 +861,15 @@ function speakWithSubtitles(text) {
   holoVideo.classList.add('speaking');
   resetIdleCheckIn();
   playVoiceAudio(text, () => {
-    state.speaking = false; stText.textContent = 'PAYAL IS LISTENING';
+    state.speaking = false; state.amp = 0.08; stText.textContent = 'PAYAL IS LISTENING';
     holoVideo.classList.remove('speaking');
     if (state.handsFree && !document.getElementById('chatCard').classList.contains('hidden')) {
-      setTimeout(() => toggleMic(), 450);
+      setTimeout(() => toggleMic(), 420);
     }
   });
   subTimer = setInterval(() => {
     idx++;
-    box.innerHTML = `<span class="spoken">${words.slice(0, idx).join(' ')}</span> ${words.slice(idx).join(' ')}`;
+    box.innerHTML = `<span class="spoken">${escapeHtml(words.slice(0, idx).join(' '))}</span> ${escapeHtml(words.slice(idx).join(' '))}`;
     if (idx >= words.length) clearInterval(subTimer);
   }, 240);
 }
@@ -713,7 +879,7 @@ function resetIdleCheckIn() {
   clearTimeout(idleTimer);
   if (document.getElementById('chatCard').classList.contains('hidden')) return;
   idleTimer = setTimeout(() => {
-    if (!state.speaking && !state.listening) {
+    if (!state.speaking && !state.listening && !liveCallActive) {
       const lines = [
         `Chup ho gaye ${state.nickname}... sab theek hai na?`,
         `Suno ${state.nickname}... main yahin hoon, kuch bolo na.`,
@@ -730,7 +896,16 @@ function onHologramTap() {
   state.bondPct = Math.min(100, state.bondPct + 1);
   localStorage.setItem('payal_bond', String(state.bondPct));
   document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
-  if (!state.speaking) {
+  // Barge-in if speaking
+  if (state.speaking && !liveCallActive) {
+    if (window.AndroidPayal && window.AndroidPayal.stopAudio) window.AndroidPayal.stopAudio();
+    if (currentAudioEl) { try { currentAudioEl.pause(); } catch(e){} }
+    state.speaking = false; state.amp = 0.08;
+    holoVideo.classList.remove('speaking');
+    document.getElementById('statusText').textContent = 'PAYAL IS LISTENING';
+    return;
+  }
+  if (!state.speaking && !liveCallActive) {
     const reactions = [
       `Hehe... aise mat dekho na ${state.nickname}.`,
       `Haan ${state.nickname}, bolo... main yahin hoon.`,
@@ -744,7 +919,7 @@ function toggleHandsFree() {
   state.handsFree = !state.handsFree;
   const btn = document.getElementById('handsFreeBtn');
   btn.classList.toggle('active', state.handsFree);
-  btn.textContent = state.handsFree ? '∞ Auto-Listen ON' : '∞ Auto-Listen';
+  btn.textContent = state.handsFree ? '∞ Auto ON' : '∞ Auto';
   playChime(680);
   if (state.handsFree && !state.listening && !state.speaking) toggleMic();
 }
@@ -752,17 +927,21 @@ function toggleHandsFree() {
 function renderStep() {
   const meta = document.getElementById('stepMeta'), title = document.getElementById('panelTitle');
   const sub = document.getElementById('panelSub'), body = document.getElementById('panelBody');
+  const alreadyDone = localStorage.getItem('payal_onboarded') === '1';
   if (state.step === 0) {
     meta.textContent = 'STONIC NEURAL CORE';
     title.textContent = 'Awaken Payal.';
     sub.textContent = 'Aakhir mil hi gaye hum... tap karke Payal ko jagayein.';
-    body.innerHTML = `<button class="stonic-primary" onclick="playChime(660);startMusicAuto();goStep(1)">✦ Awaken Payal</button>`;
+    body.innerHTML = `<div class="btn-row">
+      <button class="stonic-primary" onclick="playChime(660);startMusicAuto();goStep(1)">✦ Awaken Payal</button>
+      ${alreadyDone ? `<button class="stonic-back" onclick="playChime(690);startMusicAuto();state.step=4;loadHologramVideo();finishOnboarding()">Direct Chat</button>` : ''}
+    </div>`;
   } else if (state.step === 1) {
     meta.textContent = 'STEP 1 OF 4'; title.textContent = 'Choose her hairstyle.'; sub.textContent = 'Same warm voice, same soul — choose her hair.';
     body.innerHTML = `
       <div class="opt-grid">
         ${['Short Bob', 'Wavy hair', 'Straight hair'].map(h =>
-          `<button class="stonic-opt center ${state.hair===h?'selected':''}" onclick="playChime(620);state.hair='${h}';state.reverseLoop=false;loadHologramVideo();renderStep()">${h}</button>`
+          `<button class="stonic-opt center ${state.hair===h?'selected':''}" onclick="playChime(620);state.hair='${h}';localStorage.setItem('payal_hair','${h}');state.reverseLoop=false;loadHologramVideo();renderStep()">${h}</button>`
         ).join('')}
       </div>
       <button class="stonic-primary" onclick="playChime(700);goStep(2)">✓ Choose This Hairstyle</button>`;
@@ -774,7 +953,7 @@ function renderStep() {
           `<button class="stonic-opt center ${state.nickname===n?'selected':''}" onclick="playChime(620);state.nickname='${n}';renderStep()">${n}</button>`
         ).join('')}
       </div>
-      <input id="nickIn" class="stonic-input" value="${state.nickname}" placeholder="Apna naam likho..." oninput="state.nickname=this.value" />
+      <input id="nickIn" class="stonic-input" value="${escapeHtml(state.nickname)}" placeholder="Apna naam likho..." oninput="state.nickname=this.value" />
       <div class="btn-row">
         <button class="stonic-back" onclick="goStep(1)">Back</button>
         <button class="stonic-primary" onclick="playChime(700);localStorage.setItem('payal_nick', state.nickname || 'Jaan'); goStep(3)">Done</button>
@@ -799,6 +978,7 @@ function goStep(n) {
 }
 
 function finishOnboarding() {
+  localStorage.setItem('payal_onboarded', '1');
   document.getElementById('onboardCard').classList.add('hidden');
   document.getElementById('chatCard').classList.remove('hidden');
   document.getElementById('heartBadge').textContent = `♥ BOND ${state.bondPct}%`;
@@ -811,6 +991,7 @@ function finishOnboarding() {
 }
 
 function resetIntro() {
+  stopLiveSession();
   state.step = 0; loadHologramVideo();
   document.getElementById('chatCard').classList.add('hidden');
   document.getElementById('onboardCard').classList.remove('hidden');
@@ -831,6 +1012,17 @@ window.onNativeSpeechResult = (spoken) => {
 
 let recognition = null;
 function toggleMic() {
+  if (liveCallActive) { stopLiveSession(); return; }
+  // Barge-in if Payal is mid-sentence
+  if (state.speaking && window.AndroidPayal && window.AndroidPayal.stopAudio) {
+    window.AndroidPayal.stopAudio();
+    state.speaking = false;
+  }
+  // Auto-use real Gemini Live Native Audio whenever API key is configured!
+  if (state.apiKey && window.AndroidPayal && window.AndroidPayal.startGeminiLive) {
+    startLiveSession();
+    return;
+  }
   if (window.AndroidPayal) { window.AndroidPayal.startMic(); return; }
   const btn = document.getElementById('micBtn');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -845,18 +1037,68 @@ function toggleMic() {
 async function sendMessage() {
   const inp = document.getElementById('msgInput'), txt = inp.value.trim();
   if (!txt) return;
-  inp.value = ''; document.getElementById('statusText').textContent = 'PAYAL IS THINKING...';
+  inp.value = '';
+  detectUserMood(txt);
+
+  // Instant 0ms local brain (Torch, Volume, Open App, Good Night / Study macros, Time, Battery)
+  if (window.AndroidPayal && window.AndroidPayal.tryOfflineCommand) {
+    const localReply = window.AndroidPayal.tryOfflineCommand(txt, state.nickname || 'Jaan');
+    if (localReply) {
+      logTimeline(`Quick: "${txt.slice(0, 22)}"`);
+      if (liveCallActive && window.AndroidPayal.sendGeminiLiveText) {
+        document.getElementById('subtitleBox').innerHTML = `<span class="spoken">${escapeHtml(localReply)}</span>`;
+      } else {
+        speakWithSubtitles(localReply);
+      }
+      return;
+    }
+  }
+
+  // If Gemini Live is open, send straight over real-time Live audio WebSocket!
+  if (liveCallActive && window.AndroidPayal && window.AndroidPayal.sendGeminiLiveText) {
+    const sent = window.AndroidPayal.sendGeminiLiveText(txt);
+    if (sent) {
+      document.getElementById('subtitleBox').innerHTML = `<span class="spoken">You: ${escapeHtml(txt)}</span>`;
+      logTimeline(`Live: "${txt.slice(0, 24)}"`);
+      return;
+    }
+  }
+
+  document.getElementById('statusText').textContent = 'PAYAL IS THINKING...';
   let reply = '';
   if (state.apiKey) {
     try {
-      const sys = `You are PAYAL, an intimate, Stonic-style Hinglish AI companion for ${state.nickname}. Current Mood: ${state.mood}. Speak in warm, brief Hinglish (2-3 sentences) with "..." pauses.`;
+      const hr = new Date().getHours();
+      const nightNote = (hr >= 23 || hr < 5) ? 'Night Whisper Active (11 PM–5 AM): talk softly and cozily.' : '';
+      const sys = `You are PAYAL, an advanced, affectionate, Stonic + Ayra style Indian Hinglish AI companion for ${state.nickname}.
+Mood Vibe: ${state.mood} | Detected User Mood: ${state.detectedMood} | ${nightNote}
+${buildContextSummary()}
+Rules:
+- Speak in crisp, heartfelt Hinglish (2-3 spoken sentences; no markdown/asterisks) with warm fillers ("Hmm...", "Hehe...", "...") so voice sounds human.
+- Support Assam Board (SEBA/ASSEB Class 5–12) tutoring, Sleep Stories, Outfit tips, and Mood DJ whenever asked.
+- Real Android actions: if asked to perform a phone task or remember something, append matching tag(s) at the very end:
+  [ACTION:OPEN_APP|youtube/whatsapp/instagram/spotify/maps/settings]
+  [ACTION:TORCH|on/off] [ACTION:TIMER|seconds|label] [ACTION:ALARM|HH:MM]
+  [ACTION:PLAY_MEDIA|song_query] [ACTION:SEARCH|query] [ACTION:NAVIGATE|place]
+  [ACTION:VOLUME|up/down/mute/max] [ACTION:CALL|number] [ACTION:WHATSAPP_MSG|number|msg]
+  [ACTION:SAVE_MEMORY|fact] [ACTION:SAVE_PERSON|Name - relation] [ACTION:SAVE_NOTE|note] [ACTION:ADD_EXPENSE|₹amt - item]`;
+
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [...state.history.slice(-6), { role: 'user', parts: [{ text: txt }] }], generationConfig: { maxOutputTokens: 150, temperature: 0.85 } })
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [...state.history.slice(-8), { role: 'user', parts: [{ text: txt }] }],
+          generationConfig: { maxOutputTokens: 240, temperature: 0.85 }
+        })
       });
       reply = (await res.json())?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     } catch(e) {}
   }
+
+  if (reply && window.AndroidPayal && window.AndroidPayal.executePhoneAction) {
+    reply = window.AndroidPayal.executePhoneAction(reply);
+  }
+
   if (!reply) {
     const l = txt.toLowerCase();
     reply = (l.includes('thak') || l.includes('mood off'))
@@ -865,7 +1107,7 @@ async function sendMessage() {
   }
   state.history.push({ role: 'user', parts: [{ text: txt }] }, { role: 'model', parts: [{ text: reply }] });
   localStorage.setItem('payal_history', JSON.stringify(state.history.slice(-12)));
-  logTimeline(`Chat: "${txt.slice(0, 26)}"`);
+  logTimeline(`Chat: "${txt.slice(0, 24)}"`);
   speakWithSubtitles(reply);
 }
 
