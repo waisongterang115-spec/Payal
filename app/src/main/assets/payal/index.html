@@ -335,10 +335,11 @@
 
     <div id="chatCard" class="glass-hud hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span class="step-meta" style="margin-bottom:0;">SOUL & MEMORY ACTIVE</span>
+        <span class="step-meta" style="margin-bottom:0;" id="engineLabel">GEMINI VOICE READY</span>
         <div style="display:flex;gap:6px;">
-          <button id="handsFreeBtn" class="micro-btn" onclick="toggleHandsFree()">∞ Auto-Listen</button>
-          <button class="micro-btn" onclick="resetIntro()">↺ Intro</button>
+          <button id="liveCallBtn" class="micro-btn" onclick="toggleGeminiLive()">🎙️ Live Call</button>
+          <button id="handsFreeBtn" class="micro-btn" onclick="toggleHandsFree()">∞ Auto</button>
+          <button class="micro-btn" onclick="resetIntro()">↺</button>
         </div>
       </div>
       <div class="chip-row" id="moodChips"></div>
@@ -595,6 +596,61 @@ function humanStyleCue() {
     default: return 'Speak warmly with a gentle smile, natural breathy pauses, and expressive Indian Hinglish emotion';
   }
 }
+window.onNativeVoiceEngine = (label) => {
+  const el = document.getElementById('engineLabel');
+  if (el && label) el.textContent = label;
+};
+
+let liveCallActive = false;
+function toggleGeminiLive() {
+  if (!window.AndroidPayal || !window.AndroidPayal.startGeminiLive) {
+    speakWithSubtitles(`Live Native Audio Android app mein chalega ${state.nickname}.`);
+    return;
+  }
+  const btn = document.getElementById('liveCallBtn');
+  if (liveCallActive) {
+    window.AndroidPayal.stopGeminiLive();
+    liveCallActive = false;
+    btn.classList.remove('active');
+    btn.textContent = '🎙️ Live Call';
+    return;
+  }
+  if (!state.apiKey) {
+    toggleKeyBox();
+    speakWithSubtitles(`Pehle Gemini API key daal kar Save karo ${state.nickname}, phir asli Gemini Live Call chalegi!`);
+    return;
+  }
+  liveCallActive = true;
+  btn.classList.add('active');
+  btn.textContent = '🔴 End Live';
+  window.AndroidPayal.startGeminiLive(state.apiKey, state.voiceName || 'Sulafat', state.nickname || 'Jaan', state.mood || 'Romantic & Warm');
+}
+
+window.onGeminiLiveState = (connected, speaking, status) => {
+  state.speaking = !!speaking;
+  document.getElementById('statusText').textContent = status;
+  if (speaking) holoVideo.classList.add('speaking'); else holoVideo.classList.remove('speaking');
+  const btn = document.getElementById('liveCallBtn');
+  if (!connected && liveCallActive && status.includes('LISTENING')) {
+    liveCallActive = false;
+    btn.classList.remove('active');
+    btn.textContent = '🎙️ Live Call';
+  }
+};
+
+window.onGeminiLiveTranscript = (txt, isUser) => {
+  const box = document.getElementById('subtitleBox');
+  box.innerHTML = `<span class="spoken">${txt}</span>`;
+};
+
+window.onGeminiLiveError = (err) => {
+  liveCallActive = false;
+  const btn = document.getElementById('liveCallBtn');
+  btn.classList.remove('active');
+  btn.textContent = '🎙️ Live Call';
+  document.getElementById('subtitleBox').innerHTML = `<span class="spoken">${err}</span>`;
+};
+
 window.onNativeTtsComplete = () => {
   if (activeSpeechDone) { const cb = activeSpeechDone; activeSpeechDone = null; cb(); }
 };

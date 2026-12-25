@@ -66,11 +66,21 @@ class MainActivity : ComponentActivity() {
     private var audioTrack: AudioTrack? = null
     private var currentTempFile: File? = null
     @Volatile private var speechSeq = 0
+    private var geminiLiveClient: GeminiLiveClient? = null
+    private var pendingLiveArgs: Array<String>? = null
 
     private val micPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) startNativeMic()
+        if (granted) {
+            val liveArgs = pendingLiveArgs
+            pendingLiveArgs = null
+            if (liveArgs != null) {
+                startGeminiLiveInternal(liveArgs[0], liveArgs[1], liveArgs[2], liveArgs[3])
+            } else {
+                startNativeMic()
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -153,12 +163,17 @@ class MainActivity : ComponentActivity() {
         Thread {
             // Tier 1: Real Human-Like Gemini TTS (24kHz PCM via AudioTrack)
             if (apiKey.isNotBlank()) {
-                val pcm = fetchGeminiTtsPcm(apiKey, "$styleCue: $text", voiceName)
+                val (pcm, errMsg) = fetchGeminiTtsPcm(apiKey, "$styleCue: $text", voiceName)
                 if (speechSeq != mySeq) return@Thread
                 if (pcm != null && pcm.isNotEmpty()) {
+                    notifyVoiceEngine("GEMINI TTS • $voiceName")
                     playPcm24k(pcm, mySeq)
                     return@Thread
+                } else if (!errMsg.isNullOrBlank()) {
+                    notifyVoiceEngine("GEMINI ERR ($errMsg) → SWARA")
                 }
+            } else {
+                notifyVoiceEngine("SWARA NEURAL VOICE")
             }
 
             // Tier 2: Edge-TTS v2 (hi-IN-SwaraNeural — Neural Female Human Voice, no API key needed!)
@@ -167,7 +182,16 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    private fun fetchGeminiTtsPcm(apiKey: String, styledText: String, voiceName: String): ByteArray? {
+    private fun notifyVoiceEngine(label: String) {
+        mainHandler.post {
+            runCatching {
+                val quoted = JSONObject.quote(label)
+                webView.evaluateJavascript("window.onNativeVoiceEngine && window.onNativeVoiceEngine($quoted);", null)
+            }
+        }
+    }
+
+    private fun fetchGeminiTtsPcm(apiKey: String, styledText: String, voiceName: String): Pair<ByteArray?, String?> {
         return runCatching {
             val body = JSONObject().apply {
                 put("contents", JSONArray().put(JSONObject().apply {
@@ -185,19 +209,19 @@ class MainActivity : ComponentActivity() {
                 })
             }
             val req = Request.Builder()
-                .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=$apiKey")
+                .url("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey.trim()}")
                 .post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
                 .build()
             client.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                val raw = resp.body?.string() ?: return@use null
+                if (!resp.isSuccessful) return@use null to "HTTP ${resp.code}"
+                val raw = resp.body?.string() ?: return@use null to "Empty"
                 val b64 = JSONObject(raw).optJSONArray("candidates")
                     ?.optJSONObject(0)?.optJSONObject("content")
                     ?.optJSONArray("parts")?.optJSONObject(0)
                     ?.optJSONObject("inlineData")?.optString("data").orEmpty()
-                if (b64.isNotEmpty()) Base64.decode(b64, Base64.DEFAULT) else null
+                if (b64.isNotEmpty()) Base64.decode(b64, Base64.DEFAULT) to null else null to "NoAudio"
             }
-        }.getOrNull()
+        }.getOrElse { null to (it.message ?: "Network") }
     }
 
     private fun playPcm24k(pcmBytes: ByteArray, mySeq: Int) {
@@ -424,6 +448,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun startGeminiLiveInternal(apiKey: String, voiceName: String, nickname: String, mood: String) {
+        stopAudioPlayback()
+        if (geminiLiveClient == null) {
+            geminiLiveClient = GeminiLiveClient(
+                onState = { connected, speaking, status ->
+                    mainHandler.post {
+                        val s = JSONObject.quote(status)
+                        webView.evaluateJavascript("window.onGeminiLiveState && window.onGeminiLiveState($connected, $speaking, $s);", null)
+                    }
+                },
+                onTranscript = { txt, isUser ->
+                    mainHandler.post {
+                        val q = JSONObject.quote(txt)
+                        webView.evaluateJavascript("window.onGeminiLiveTranscript && window.onGeminiLiveTranscript($q, $isUser);", null)
+                    }
+                },
+                onError = { err ->
+                    mainHandler.post {
+                        val q = JSONObject.quote(err)
+                        webView.evaluateJavascript("window.onGeminiLiveError && window.onGeminiLiveError($q);", null)
+                    }
+                }
+            )
+        }
+        geminiLiveClient?.start(apiKey.trim(), voiceName, nickname, mood)
+    }
+
     inner class PayalBridge {
         @JavascriptInterface
         fun startMic() {
@@ -432,6 +483,25 @@ class MainActivity : ComponentActivity() {
                 Manifest.permission.RECORD_AUDIO
             ) == PackageManager.PERMISSION_GRANTED
             if (granted) startNativeMic() else micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+
+        @JavascriptInterface
+        fun startGeminiLive(apiKey: String, voiceName: String, nickname: String, mood: String) {
+            val granted = ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                startGeminiLiveInternal(apiKey, voiceName, nickname, mood)
+            } else {
+                pendingLiveArgs = arrayOf(apiKey, voiceName, nickname, mood)
+                micPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+
+        @JavascriptInterface
+        fun stopGeminiLive() {
+            geminiLiveClient?.stop()
         }
 
         @JavascriptInterface
@@ -446,6 +516,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        geminiLiveClient?.stop()
         stopAudioPlayback()
         runCatching { speechRecognizer?.destroy() }
         runCatching { tts?.shutdown() }
